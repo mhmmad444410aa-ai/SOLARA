@@ -1,0 +1,7 @@
+build/
+*.jks
+*.keystore
+*.pem
+.env*
+local.properties
+__pycache__/

@@ -1,0 +1,28 @@
+Solara 1.0 — independent prototype
+1. Three.js 0.160.1 MIT vendored, procedural plane, six instanced island sectors, rings and mines. Android shell forked from local Lumitra project with new package.
+2. Offline Chromium SwiftShader launch, 390x800. Reviewed menu and flight captures. Initial frame 127 draw calls. Issues: guidance disappears on first ring, horizon obscures gates and height is hard to judge.
+3. Added center-hit shield, particle burst, independent tutorial and distance arrow. Automated target-following tests with 60 Hz updates completed 18/24/30 rings. Pause, restart, menu, paint, sound toggle, language and persistence exercised. Initial post-effects flight at 116 draw calls, 95,996 triangles.
+4. Reduced geometry on the opening frame to 71,876 triangles and 108 calls in Chromium SwiftShader. Adaptive resolution, limited physics steps, context handling. Layout bounds checked across 5 locales at 320×568, 780×360, 412×915. Idle flight loses on all three courses.
+5. Test-signed APK 1.0, package games.solara.light API 26+ target 35, v2/v3, zipalign and ZIP integrity checked. Assets byte-compared against the packaged APK. Offline standalone build passed simulated touch drag, pause and resume. Geometry counter stayed 9 before and after 100 menu/start/pause transitions in the test. This is not a full memory or performance profile.
+Open: device install, WebView GPU support, battery, sound on device, review localization and difficulty with players, verify name availability, publisher details and release signing. No production signing keys included.
+
+## 2.0
+1. Reused package, build pipeline and local development key. English default with migration of prior colors and scores. Added separate classic and challenge records, 3 medals per course and award ledger.
+2. Built Kestrel, Skylark, Vortex and Eclipse selection with preview and price confirmation, added five paid colors. Fixed nested fin transforms before batching. Reviewed screenshots of the English menu, hangar, settings and flight.
+3. Six automated target-following runs succeeded with 18/24/30 gates in each mode. Initial totals before optional pickups were 470/560/650 coins on first perfect wins.
+4. Added optional 35-coin pickups. Six automated first victories earned 540, 560, 650, 540, 560, 650 coins with center-targeted steering. Verified confirmation, single debit, insufficient funds, reload, assisted controls, language and migration of simulated v1 JSON in offline Chromium. Layout width checks at 320×568, 780×360, 390×800.
+5. All catalog items tested with a synthetic test wallet, including repeated clicks. Verified APK archive and exact embedded assets, zipalign, v2/v3 signature, same signer SHA-256 as v1, versionCode 2. Standalone HTML simulated touch and pause/resume passed. WebGL geometry count 11 before and after 100 state changes. No physical Android device or emulator available, so install/upgrade, battery, memory profiling and device performance remain unverified. Test-signed candidate only.
+2.1 — Daily flight uses UTC day, awards 250 first daily win, magnet 6 s every 4 consecutive gates. Offline Chromium daily replay bonus 250 then 0. Disabled scripts, missing WebGL and touch tests passed for standalone. Private site deployed. No Android device test.
+
+## 3.0 (4)
+1. Extended local v2 schema using stable item IDs and existing classic records. English default unchanged. Simulated migration retained Eclipse, Orchid, 7213 coins and a prior score.
+2. Results redesign tested with one and three medals, Arabic and English screenshots. Corrected RTL fractions and compact landscape layout. Width checks across five languages and three sizes. Results replay, pause and brake tests.
+3. Expanded to 7 aircraft including three procedural premium models. Purchases tested in Chromium using a synthetic wallet. Ten regions, map, new coastal props, 120 deterministic layouts. Old modes retained.
+4. Target-following automation using 30 Hz updates cleared all 120 distinct routes; base speeds strictly increased. This tests feasibility, not human difficulty. Touch simulation passed. Daily first/repeat rewards 250/0. Desktop Chromium software WebGL only.
+5. v2/v3 APK signature, alignment, packed assets checked. Same test certificate as 2.1. Device install, battery, GPU and real save migration still require Android device validation.
+
+## 3.1 • Android version 5
+Public site access enabled at owner request. Endless sectors, personal best, speed readout, green repair gates and violet double rewards. Offline Chromium tests passed for 20 sectors (240 gates), banking, persistence, loss/restart, both special gate effects, 120 campaign levels, daily claim and simulated touch. APK signed for testing with v2/v3 verification. Physical Android installation and performance untested.
+
+## 3.2 (Android 6th build, versionCode 6)
+Tested free perk selection/reload/consumption, multitouch brake steering, repaired health after damage, small and landscape results in five languages, daily rewards, campaign sweep and Endless. Updated the old Endless expected balance to include one 180-coin mission payout and verified it after reload. Local test logs in results32.log, standalone.log and endless.log. Live public Chromium smoke test reached the menu, started a flight and paused. Same Android testing certificate as 3.1 and v2/v3 signatures verified. Physical mobile and battery testing pending.
