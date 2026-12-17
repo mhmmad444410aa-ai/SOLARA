@@ -2,7 +2,7 @@
 
 **Island Flight · v3.2** — Fly across 120 campaign levels and ten regions. Choose from seven aircraft and ten paint schemes.
 
-[Play in your browser](https://solara-island-flight-7852.mhmmad444410aa.chatgpt.site/) · [Download Android APK](https://github.com/mhmmad444410aa-ai/SOLARA/releases/download/v3.2.0/Solara-3.2.apk) · [Release files](https://github.com/mhmmad444410aa-ai/SOLARA/releases/tag/v3.2.0)
+[Play in your browser](https://solara-island-flight-7852.mhmmad444410aa.chatgpt.site/) · [Download Android APK](https://raw.githubusercontent.com/mhmmad444410aa-ai/SOLARA/main/downloads/Solara-3.2.apk) · [Release files](https://github.com/mhmmad444410aa-ai/SOLARA/releases/tag/v3.2.0)
 
 Android 8+ with a current WebView and WebGL. The APK uses a test certificate. Progress is stored locally and is separate between the website and the app.
 
