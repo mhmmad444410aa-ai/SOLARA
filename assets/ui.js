@@ -62,7 +62,18 @@ function craft(){
  obj(plane,ball,gold,0,.93,2.155,.069,.09,.212)
 }
 craft()
-const shell=obj(plane,ball,new T.MeshBasicMaterial({color:0x44eeff,transparent:true,opacity:.15,depthWrite:false}),0,0,0,3.65,1.4,2.64)
+const barrier=new T.ShaderMaterial({
+ transparent:true,depthWrite:false,uniforms:{phase:{value:0}},
+ vertexShader:`varying vec3 N,V,P;
+ void main(){vec4 p=modelViewMatrix*vec4(position,1.);V=-p.xyz;N=normalMatrix*normal;P=position;gl_Position=projectionMatrix*p;}`,
+ fragmentShader:`varying vec3 N,V,P;uniform float phase;
+ void main(){
+ float rim=pow(1.-clamp(dot(normalize(V),normalize(N)),0.,1.),2.15);
+ float band=pow(.5+.5*cos(8.*P.y-phase*3.),16.);
+ float a=.028+.83*rim+.105*band;
+ gl_FragColor=vec4(mix(vec3(.07,.82,1.),vec3(.77,1.,1.),rim),a);
+ }`})
+const shell=obj(plane,new T.SphereGeometry(1,48,32),barrier,0,0,0,4.65,3.68,4.45)
 const sparks=[]
 for(let i=0;i<22;i++)sparks.push(obj(scene,rock,new T.MeshBasicMaterial({color:i%2?0xffdd43:0xfff5bd}),0,0,0,.067,.19,.067))
 let burst=0,bx=0,by=0,shield=false
@@ -366,11 +377,25 @@ let lang=saved.v===2?integer(saved.lang,4,1):1
 let w=labels[lang],tr=strings[lang],mode='menu',route=integer(saved.route,2)
 const colors=[0xe92a1e,0x0084fc,0xbc39ff,0x17b560,0xff9a00,0x03dacc,0xff3987,0xf5f4ee,0x192036,0xffc128]
 const names=[['Kestrel','Skylark','Vortex','Eclipse','Manta','Phoenix','Imperial','Aurora','Helios'],['Ember','Cobalt','Iris','Fern','Citrus','Lagoon','Orchid','Glacier','Obsidian','Solar Gold']]
-const prices=[[0,3000,5000,7000,30000,40000,50000,43000,49000],[0,0,0,0,0,450,850,1350,1950,2700]]
-let owned=prices.map((list,t)=>list.map((cost,i)=>!cost||!!(saved.owned&&saved.owned[t]&&saved.owned[t][i]===true)))
-let paint=owned[1][saved.paint]?integer(saved.paint,9):0,air=owned[0][saved.air]?integer(saved.air,8):0
+const fleet=[0,6500,12000,19000,45000,65000,92000,80000,100000]
+const ranges=[[2000,3000],[3000,5000],[4500,7500],[6000,10000],[9000,18000],[14000,26000],[22000,44000],[18000,36000],[25000,50000]]
+const finishes=ranges.map(([lo,hi])=>colors.map((_,i)=>i?Math.round((lo+(hi-lo)*(i-1)/8)/50)*50:0))
+// Old saves had global paint rights. Carry those to all aircraft exactly once.
+const garage=fleet.map((_,id)=>colors.map((_,i)=>i===0||(Array.isArray(saved.garage)?
+ saved.garage[id]?.[i]===true:saved.owned?.[1]?.[i]===true||(saved.paint===i&&i<5))))
+const equipped=garage.map((row,id)=>{
+ const c=integer(saved.equipped?.[id]??saved.paint,9)
+ return row[c]?c:0
+})
+const owned=[fleet.map((cost,i)=>!cost||saved.owned?.[0]?.[i]===true),null]
+const prices=[fleet,null]
+let air=owned[0][saved.air]?integer(saved.air,8):0,paint=equipped[air]
+function equip(id){
+ air=id;paint=equipped[id];owned[1]=garage[id];prices[1]=finishes[id]
+}
+equip(air)
 let coins=integer(saved.coins,1e9),muted=!!saved.muted,challenge=saved.challenge===true
-let best=Array.from({length:127},(_,i)=>integer(saved.best&&saved.best[i],1e7))
+let best=Array.from({length:151},(_,i)=>integer(saved.best&&saved.best[i],1e7))
 let medals=best.map((_,i)=>integer(saved.medals&&saved.medals[i],7))
 let sensitivity=clamp(integer(saved.sensitivity,18,10),5,18),invert=!!saved.invert,assist=saved.assist!==false,shake=saved.shake!==false,resolution=integer(saved.resolution,2)
 let tab=0,item=0,confirming=false,earn=0,first=0
@@ -385,7 +410,7 @@ const copy3=[
 'Кампания|Этап|Этапы|Награда|Повтор|Цель|Без урона|Дальше|Кампания пройдена|Тормоз|Зона|Скорость|Звёзды|Пауза|Элита|Бонус этапа',
 'Sefer|Bölüm|Bölümler|Kazanç|Tekrar|Hedef|Hasarsız|Sonraki|Sefer tamamlandı|Fren|Bölge|Hız|Yıldızlar|Duraklatıldı|Elit|Bölüm bonusu'
 ].map(s=>s.split('|'))
-const zones=['Azure Cay','Coral Bluff','Orchid Keys','Ember Reef','Mint Lagoon','Copper Bay','Jade Pass','Glacier Inlet','Violet Cape','Midnight Peak']
+const zones=['Azure Cay','Coral Bluff','Orchid Keys','Ember Reef','Mint Lagoon','Copper Bay','Jade Pass','Glacier Inlet','Violet Cape','Midnight Peak','Prism Fjord','Solar Causeway']
 const palettes=[
  ['#1aa8ef','#fffad9',0x00a3b7,0xfff6d5,0xffead1],
  ['#b16577','#ffd099',0x19789a,0xffccab,0xffac78],
@@ -396,8 +421,10 @@ const palettes=[
  ['#006975','#fff6b8',0x00817b,0xa4e4ba,0xf7ffd6],
  ['#4f85ca','#f6ffff',0x408cd6,0xceecff,0xe0f9ff],
  ['#352172','#fc93ac',0x503378,0xda87ad,0xe48ee1],
- ['#070f39','#4395bb',0x153865,0x557cbb,0x8ecaff]]
-const limit=120
+ ['#070f39','#4395bb',0x153865,0x557cbb,0x8ecaff],
+ ['#0c1744','#45ebdd',0x124470,0x5197b3,0x9cfbfe],
+ ['#7b3159','#ffcb80',0x752e41,0xf69974,0xffca83]]
+const limit=144
 let tour=saved.tour!==false,unlocked=integer(saved.unlocked,limit-1),level=integer(saved.level,unlocked),pageNo=0
 let brake=0,reserve=0,extra=0,txt=copy3[lang]
 const flightText=[
@@ -466,11 +493,11 @@ function choose(i){
  level=i;menu()
 }
 function mapView(p){
- pageNo=clamp(p,0,9)
+ pageNo=clamp(p,0,zones.length-1)
  $('atlas').hidden=$('shade').hidden=false
  $('atlasTitle').textContent=txt[2]+'  ·  '+(unlocked+1)+' / '+limit
- $('isle').innerHTML=zones[pageNo]+'<small>'+txt[10]+' '+(pageNo+1)+' / 10</small>'
- $('backPage').disabled=!pageNo;$('fwdPage').disabled=pageNo===9
+ $('isle').innerHTML=zones[pageNo]+'<small>'+txt[10]+' '+(pageNo+1)+' / '+zones.length+'</small>'
+ $('backPage').disabled=!pageNo;$('fwdPage').disabled=pageNo===zones.length-1
  $('tiles').textContent=''
  for(let j=0;j<12;j++){
  const i=pageNo*12+j,b=document.createElement('button')
@@ -479,13 +506,13 @@ function mapView(p){
  if(i===level)b.className='selected'
  $('tiles').appendChild(b)
  }
- $('progress').textContent=txt[12]+'  '+medals.slice(7).reduce((n,m)=>n+(m&1)+((m>>1)&1)+(m>>2),0)+' / 360'
+ $('progress').textContent=txt[12]+'  '+medals.slice(7).reduce((n,m)=>n+(m&1)+((m>>1)&1)+(m>>2),0)+' / '+(limit*3)
 }
 $('closeAtlas').onclick=() =>menu()
 $('backPage').onclick=()=>mapView(pageNo-1)
 $('fwdPage').onclick=()=>mapView(pageNo+1)
 function buildTour(){
- let k=level/119,phase=level*2.39996
+ let k=min(1,level/119),phase=level*2.39996
  length=15+Math.floor(level/6)
  target=Math.ceil(length*(.54+.29*k))
  let stride=28-3*k,style=level%5
@@ -497,6 +524,10 @@ function buildTour(){
  if(objective===1||objective===2||objective===3){
   const angle=a+.24*sin(phase+i*.55)
   u=(4.2+1.5*k)*sin(angle);v=6+(3.1+.7*k)*cos(angle)
+ }
+ if(level>=120){
+  const phi=phase+i*(level<132?.73:.86)+.19*sin(i*.7)
+  u=5.3*sin(phi);v=6+3.5*(level<132?cos(phi):sin(phi*1.38+.3))
  }
  if(!i){u=0;v=6}
  rings.push({u,v,d})
@@ -571,7 +602,7 @@ function groundPanel(pause){
 }
 
 function results(state){
- let win=state==='win',pause=state==='pause',finish=win&&campaign()&&level===119
+ let win=state==='win',pause=state==='pause',finish=win&&campaign()&&level===limit-1
  $('shade').hidden=false;$('brake').hidden=true
  $('chapter').textContent=day?dailyNames[lang]:campaign()?zones[zone()]+'   /   '+txt[1]+' '+(level+1):w[route+1]+' • '+tr[challenge?19:18]
  $('heading').textContent=finish?txt[8]:w[pause?6:win?9:18]
@@ -596,7 +627,7 @@ $('replay').onclick=start
 const stage=()=>day?6:tour?level+7:route+(challenge?3:0),money=n=>'◉ '+n.toLocaleString('en-US')
 function save(){
  try{
- localStorage.solara=JSON.stringify({v:2,xp,trophies,giftDay,tuning,dailyDate,mission,progress,pending,personal,tour,level,unlocked,claimed,lang,route,paint,muted,best,medals,coins,owned,air,challenge,sensitivity,invert,assist,shake,resolution})
+ localStorage.solara=JSON.stringify({v:2,garage,equipped,adWins:ads.wins,xp,trophies,giftDay,tuning,dailyDate,mission,progress,pending,personal,tour,level,unlocked,claimed,lang,route,paint,muted,best,medals,coins,owned,air,challenge,sensitivity,invert,assist,shake,resolution})
  $('warning').hidden=true;return true
  }catch{$('warning').textContent=tr[22];$('warning').hidden=false;return false}
 }
@@ -626,13 +657,14 @@ $('mode').onclick=()=>{if(tour){tour=false;challenge=false}else if(!challenge)ch
 function preview(t,i){
  $('upgrade').classList.remove('active');$('upgrade').textContent=loc(23);$('catalog').hidden=false;$('parts').hidden=true
  tab=t;item=(i+names[t].length)%names[t].length;confirming=false
- model(tab?air:item,tab?item:paint)
+ model(tab?air:item,tab?item:equipped[item])
+ ads.shop()
  $('rotateHelp').textContent='↔  '+['اسحب لتدوير الطائرة','Drag to rotate','Arraste para girar','Проведите для поворота','Döndürmek için sürükle'][lang]
  $('rotateHelp').hidden=false
  $('shop').hidden=false
  $('shopTitle').textContent=tr[0];$('cash').textContent=money(coins)
  ;['bodyTab','colorTab'].forEach((id,j)=>{$(id).textContent=tr[12+j];$(id).classList.toggle('active',tab===j)})
- $('product').textContent=names[tab][item]
+ $('product').textContent=(tab?names[0][air]+' · ':'')+names[tab][item]
  $('pos').textContent=(!tab&&item>=4?txt[14]+'  •  ':'')+(item+1)+' / '+names[tab].length
  $('swatch').style.background='#'+red.color.getHexString()
  $('hint').textContent=tr[20]
@@ -657,8 +689,8 @@ $('buy').onclick=()=>{
  if(!confirming){confirming=true;$('buy').textContent=tr[21]+' · '+money(cost);return}
  coins-=cost;owned[tab][item]=true
  }
- if(tab)paint=item;else air=item
- if(!save()){[air,paint,coins]=old;owned[tab][item]=have;preview(tab,item);return}
+ if(tab)equipped[air]=paint=item;else equip(item)
+ if(!save()){equipped[old[0]]=old[1];equip(old[0]);coins=old[2];owned[tab][item]=have;preview(tab,item);return}
  beep(375,880);preview(tab,item)
 }
 let sound
@@ -735,17 +767,22 @@ function menu(){
  status.textContent=pending?gt(11)+' • '+gt(pending):gt(4+mission%3)+'  \u2066'+progress+' / '+goals[mission%3]+'\u2069  ·  '+money(prizes[mission%3])
  $('best').appendChild(status)
  locate();profile()
- $('start').textContent=w[0]+'   /   '+loc(objective)+(tour?'  ·  '+loc(38+terrain):'')
+ $('start').textContent=w[0]+'   /   '+loc(objective)+(tour?'  ·  '+(terrain>4?zones[zone()]:loc(38+terrain)):'')
  course();save()
 }
 function info(str,seconds){$('note').textContent=str;$('note').hidden=false;notice=seconds}
 function hud(){
  $('purse').textContent='+'+money(earn)
  $('score').textContent=endless?'∞  '+hits:hits>=target?'✓ '+hits+' / '+length:'◎ '+hits+' / '+target
- $('life').textContent='♥'.repeat(life)+'♡'.repeat(3-life)+(shield?' ◈':'')
+ const health=$('life'),key=life+'-'+shield
+ if(health.dataset.state!==key){
+  health.dataset.state=key;health.setAttribute('aria-label',life+' / 3'+(shield?' '+shieldLabel[lang]:''))
+  health.innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 32 32" width="18" height="21" aria-hidden="true"><defs><linearGradient id="hp${i}" x2="0" y2="1"><stop stop-color="#ff9291"/><stop offset=".44" stop-color="#ff3756"/><stop offset="1" stop-color="#b20946"/></linearGradient></defs><path d="M16 29C12 25 1 18 1 10C1 2 11 0 16 7C21 0 31 2 31 10C31 18 20 25 16 29Z" fill="${i<life?'url(#hp'+i+')':'#102944'}" stroke="${i<life?'#ffd2ae':'#69859e'}" stroke-width="1.6"/>${i<life?'<path d="M5 11Q6 6 10 7" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>':''}</svg>`).join('')+(shield?'<svg width="16" height="20" viewBox="0 0 20 24"><path d="M10 1L19 5V12Q18 18 10 23Q2 18 1 12V5Z" fill="#17acfc" stroke="#bcffff" stroke-width="2"/><path d="M10 5V19L16 12V7Z" fill="#cfffff"/></svg>':'')
+ }
  $('combo').textContent=points+'  ×'+min(5,max(1,chain))
 }
 function start(){
+ ads.begin()
  $('fxLayer').textContent=''
  runPerk=pending;pending=0
  if(runPerk)save()
@@ -779,7 +816,7 @@ function panel(state){
  if(day)claimed=day
  medals[id]|=1|(hits===length?2:0)|(!damaged&&life===3?4:0)
  if(campaign()){
- unlocked=max(unlocked,min(119,level+1))
+ unlocked=max(unlocked,min(limit-1,level+1))
  extra=50+level*3+(level%12===11&&!medalsBefore?600:0)
  }
  earn+=75+first+extra
@@ -791,7 +828,7 @@ function panel(state){
  $('dial').hidden=true
  $('guide').hidden=$('instructions').hidden=true;mode=state;drag=null;keys.clear()
  $('panel').hidden=false;$('note').hidden=$('hud').hidden=true
- results(state);finishFlight(state)
+ results(state);finishFlight(state);ads.result(state)
  $('panel').classList.toggle('split',state!=='pause')
  groundPanel(state==='pause')
  if(state!=='pause'){if(!endless)best[id]=max(best[id],points);save();beep(state==='win'?440:150,state==='win'?1120:45,.48)}
@@ -802,10 +839,11 @@ $('prev').onclick=()=>{if(tour)return choose(level-1);route=(route+2)%3;menu()}
 $('daily').onclick=()=>{day=today();if(dailyDate!==day){dailyDate=day;best[6]=0;medals[6]=claimed===day?1:0}start()}
 $('start').onclick=start;$('home').onclick=menu
 $('pause').onclick=()=>panel('pause')
-$('again').onclick=()=>{
+$('again').onclick=()=>ads.next(advance)
+function advance(){
  if(mode==='pause'){$('dial').hidden=false;$('shade').hidden=true;$('brake').hidden=false;$('purse').hidden=false;$('panel').hidden=true;$('hud').hidden=false;mode='fly';$('guide').hidden=!assist;last=performance.now();return}
  if(mode==='win'){
- if(campaign()){if(level===119){menu();mapView(9);return}level++}
+ if(campaign()){if(level===limit-1){menu();mapView(zones.length-1);return}level++}
  else if(!tour)route=(route+1)%3
  day=0;save()
  }
@@ -857,6 +895,7 @@ function update(dt){
  if($('segment').textContent!==segment)$('segment').textContent=segment
  let agility=dt*(1+.1*tuning[1]);x+=clamp(tx-x,-agility*15,agility*15)
  y+=clamp(ty-y,-agility*12,agility*12)
+ pitch+=(clamp((ty-y)*.13,-.28,.28)-pitch)*(1-Math.exp(-dt*8))
  roll+=dt*6*(clamp((x-tx)*.34,-.78,.78)-roll)
  if((notice-=dt)<0)$('note').hidden=true
  if(objective===1||objective===2)opponents(dt,dt*velocity)
@@ -875,7 +914,7 @@ function update(dt){
  if(chain%4===0)magnet=max(magnet,6)
  info(([1,2,3].includes(objective)?'':r.kind===1?'♥ ':r.kind===2?'×2 ':'')+'+'+gain+(perfect?' ◈ '+shieldLabel[lang]:chain%3?'':'  ⚡ '+w[14]),.85);beep(490+chain*12,1060)
  }else{chain=boost=0
- if(endless){life--;flash=.38;beep(130,50);info('−1 ♥',.7);if(!life)return panel('lost')}
+ if(endless){life--;flash=.38;beep(130,50);info('−1 ♥',.7);if(!life)return ads.crash()}
  else info(objective?statusText():w[13]+'  '+hits+' / '+target,.8)}
  hud()
  }
@@ -885,7 +924,7 @@ function update(dt){
  for(let r of hazards)if(old<r.d&&dist>=r.d&&Math.hypot(x-mineX(r),y-r.v)<1.84){
  if(immunity>0)continue
  if(shield)shield=false;else{life--;damaged=true}
- immunity=.6*tuning[2];impact=.48;flash=.5;chain=boost=0;beep(130,36,.32);hud();if(!life)return panel('lost')
+ immunity=.6*tuning[2];impact=.48;flash=.5;chain=boost=0;beep(130,36,.32);hud();if(!life)return ads.crash()
  }
  if(objective)$('score').textContent=statusText()
  record()
@@ -896,7 +935,7 @@ function update(dt){
 function render(){
  let home=mode==='menu'
  if(cam.view&&cam.view.enabled)cam.clearViewOffset()
- streaks.visible=!home&&boost>0&&resolution===1; shell.visible=(shield||immunity>0)&&!home
+ streaks.visible=!home&&boost>0&&resolution===1; barrier.uniforms.phase.value=time;shell.visible=(shield||immunity>0)&&!home
  sparks.forEach((p,i)=>{
  p.visible=burst>0&&!home
  if(!p.visible)return
@@ -915,7 +954,7 @@ function render(){
  }
  let px=home?0:x,py=home?6:y
  plane.position.set(px,py+(home?.11*sin(time*1.9):0),0)
- plane.rotation.set(home?.05:clamp((ty-y)*.13,-.28,.28),home?2.28+orbit+.16*sin(time*.9):roll*.26,home?-.18:roll,'YXZ')
+ plane.rotation.set(home?.05:pitch,home?2.28+orbit+.16*sin(time*.9):roll*.26,home?-.18:roll,'YXZ')
  prop.rotation.z=time*29;wake(home)
  let back=max(8.9,5.6/(cam.aspect*Math.tan(cam.fov*pi/360)))
  if(home){
@@ -1051,7 +1090,7 @@ let objective=0,terrain=4,weather=0,raceEnd=0,deadline=0,track=0,immunity=0,xpGa
 const missionAt=i=>(i+1)%10===0?4:[0,1,2,3,0,3,1,2,0,4][i%10]
 function locate(){
  objective=campaign()?missionAt(level):0
- terrain=campaign()?(level+4+Math.floor(level/10))%5:4
+ terrain=campaign()&&level>=120?zone()-5:campaign()?(level+4+Math.floor(level/10))%5:4
  weather=campaign()?(objective===4?3:level%7===3?2:level%5===2?1:0):0
 }
 const bots=[]
@@ -1069,9 +1108,9 @@ for(let i=0;i<2;i++){
  batch(g);g.scale.setScalar(.75)
  bots.push({g,d:0,u:0,v:6,bank:0})
 }
-let lastTrackDist=0
+let pitch=0,lastTrackDist=0
 function plan(){
- lastTrackDist=0
+ pitch=0;lastTrackDist=0
  locate()
  raceEnd=rings[length-1].d+4
  track=immunity=impact=xpGain=0
@@ -1168,10 +1207,27 @@ ocean.onBeforeCompile=shader=>{
  outgoingLight+=vec3(.14,.27,.29)*smoothstep(1.43,1.55,ripple);
  #include <opaque_fragment>`)
 }
-const vistas=[group(),group(),group(),group()]
+const vistas=Array.from({length:7},()=>group())
 const litPane=new T.MeshBasicMaterial({color:0xffdd82}),icePane=new T.MeshBasicMaterial({color:0xa3f7ff})
 for(let i=0;i<20;i++)for(let side of [-1,1]){
  let z=-i*7.5,u=side*(12.5+2*cos(i*3+side)),h=8+(17*i+side*3+4)%20
+ // Prismatic spires and bronze suspension arches
+ const fj=vistas[5],bridge=vistas[6]
+ const hh=9+8*(1+sin(i*1.84+side))
+ obj(fj,rock,0x164464,side*15,1,z,5,5,7)
+ for(let j=0;j<3;j++){
+  const cx=side*(12+j*2.3),height=hh*(.52+j*.22)
+  obj(fj,cone,[0x0cbdbd,0x5a60c5,0x394996][j],cx,height*.45,z+j,2.35,height,2.8).rotation.z=-side*.12
+  obj(fj,cone,icePane,cx+side*.64,height*.88,z+j,.47,height*.19,.53).rotation.z=-side*.12
+ }
+ obj(bridge,box,0x662c3d,side*12,1,z,4.2,2,7.6)
+ if(i%3===0){
+  obj(bridge,box,0xbf5232,side*11,9,z,2,20,2)
+  obj(bridge,box,litPane,side*9.95,9,z,.18,18,1.3)
+  obj(bridge,box,0x783449,side*5.45,16,z,11,1.4,2.2)
+  obj(bridge,box,litPane,side*5.45,15.25,z,11,.15,1.3)
+  obj(bridge,box,0xff9841,side*9,13.7,z,1,6,1.4).rotation.z=side*.79
+ }
  const city=vistas[0]
  obj(city,box,i%2?0x265277:0x273958,u,h/2,z,4.6,h,5.7)
  obj(city,box,ink,u,h,z,3.7,1.3,4)
@@ -1247,10 +1303,10 @@ function scenery(){
 // Replay is a bounded in-memory sample stream, never a second simulation.
 let film=[],playing=false,elapsed=0,cursor=0,finalPose,filmStep=.05
 function pose(){
- return {time,dist,x,y,tx,ty,roll,boost,flash,impact,burst,bx,by,shield,sector,rings,hazards,pickups,sky:$('sky').style.background,sea:ocean.color.getHex(),taken:pickups.map(p=>p.got),robots:bots.map(b=>[b.u,b.v,b.d,b.bank])}
+ return {time,dist,x,y,tx,ty,roll,pitch,boost,flash,impact,burst,bx,by,shield,sector,rings,hazards,pickups,sky:$('sky').style.background,sea:ocean.color.getHex(),taken:pickups.map(p=>p.got),robots:bots.map(b=>[b.u,b.v,b.d,b.bank])}
 }
 function restorePose(f){
- ;({time,dist,x,y,tx,ty,roll,boost,flash,impact,burst,bx,by,shield,sector,rings,hazards,pickups}=f)
+ ;({time,dist,x,y,tx,ty,roll,pitch,boost,flash,impact,burst,bx,by,shield,sector,rings,hazards,pickups}=f)
  if(endless){$('sky').style.background=f.sky;ocean.color.setHex(f.sea)}
  f.taken.forEach((got,i)=>pickups[i].got=got)
  f.robots.forEach((p,i)=>{let b=bots[i];[b.u,b.v,b.d,b.bank]=p})
@@ -1300,4 +1356,5 @@ function finishFlight(state){
  if(state==='win')$('awards').firstElementChild.lastChild.textContent=loc(37)
 }
 
+const ads=setupAds()
 displayResolution();menu();requestAnimationFrame(frame)

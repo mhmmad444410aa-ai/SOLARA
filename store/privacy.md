@@ -1,4 +1,4 @@
-# Solara 4.0 privacy
+# Solara 5.0 privacy
 The game stores language, graphics, sound and control preferences, active course, campaign progress, records, medals, coin balance, owned items and equipped aircraft and paint locally. No accounts, ads, analytics, real-money purchases or data transmission. Coins have no cash value. Clearing application storage, clearing browser data or uninstalling removes progress. The standalone HTML and Android application have independent storage.
 
 # الخصوصية
@@ -9,3 +9,4 @@ The game stores language, graphics, sound and control preferences, active course
 4.0 stores XP, achievements, upgrades and the last gift date locally. Replay uses temporary in-memory flight coordinates. No camera, microphone or screen recording is involved.
 
 يحفظ الإصدار 4.0 الخبرة والإنجازات والترقيات وتاريخ آخر هدية محليًا. تستخدم الإعادة إحداثيات الرحلة مؤقتًا في الذاكرة دون تصوير الشاشة أو تشغيل الكاميرا أو الميكروفون.
+5.0 keeps finishes per aircraft locally. No ad SDK or ad requests are active. Future ad-enabled builds require a separate privacy review.

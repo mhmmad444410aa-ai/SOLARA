@@ -42,16 +42,16 @@ with sync_playwright() as p:
  page.mouse.move(110,145);page.mouse.down();page.mouse.move(180,135);page.mouse.up()
  assert js('orbit>.5')
  page.click('#right')
- js('coins=4500;save()');total=js('coins')
+ js('coins=12500;save();preview(0,1)');total=js('coins')
  page.click('#buy')
  assert js('coins')==total
  page.click('#buy')
  assert js('air===1&&owned[0][1]&&$("buy").disabled')
- assert js('coins')==total-3000
+ assert js('coins')==total-6500
  page.click('#colorTab')
  js('preview(1,5)')
  page.click('#buy');page.click('#buy')
- assert js('coins')==total-3450
+ assert js('coins')==total-10500
  page.click('#exit')
  page.reload()
  assert js('paint===5&&air===1&&owned[1][5]&&owned[0][1]')
@@ -91,7 +91,7 @@ with sync_playwright() as p:
  print('SHOP/SETTINGS/MIGRATION PASS')
  # Exercise every catalog transaction and test no double debit.
  js("""()=>{
- coins=300000;menu();$('paint').click()
+ coins=1000000;menu();$('paint').click()
  for(let t=0;t<2;t++)for(let i=0;i<prices[t].length;i++){
  const before=coins
  preview(t,i)
@@ -102,7 +102,7 @@ with sync_playwright() as p:
  menu();tour=false;route=2;challenge=true;menu()
  }""")
  page.reload()
- assert js("air===8&&paint===0&&coins===300000-prices.flat().reduce((a,b)=>a+b)")
+ assert js("air===8&&paint===0&&coins===1000000-prices.flat().reduce((a,b)=>a+b)")
  js("""()=>{start();for(let i=0;i<330;i++){let r=rings.find(r=>r.d>dist);tx=r.u;ty=r.v;update(1/60)}render()}""")
  shot('night')
  js("panel('pause');menu();route=1;model(3,0);menu()")

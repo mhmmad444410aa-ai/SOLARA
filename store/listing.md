@@ -9,3 +9,4 @@ Version 3.0 adds 120 campaign levels across ten regions. Earn up to 360 stars, t
 4.0 adds races, pursuit, cargo deliveries and timed storm flights. Improve your aircraft in the workshop, earn pilot ranks and watch your flight again.
 
 تسابق مع طائرتين، وطارد الطائرة الصفراء، واجمع الشحنات، وتغلّب على الوقت في العاصفة. طوّر طائرتك في الورشة وشاهد رحلتك بعد انتهائها.
+5.0 adds 24 routes, individual aircraft paint collections and a redesigned energy shield. The campaign now spans 144 levels.

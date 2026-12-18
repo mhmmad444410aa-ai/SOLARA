@@ -21,7 +21,7 @@ footer{bottom:4%;text-shadow:0 2px 4px #062644}
 #hud{direction:ltr;flex-wrap:wrap}
 #bar{height:6px;background:#16385788;border-radius:8px;width:100%;overflow:hidden}
 #fill{height:100%;background:#ffdf57}
-#life{color:#ff8180}
+#life{color:#ff8180;display:flex;align-items:center;gap:1px}#life svg{width:clamp(13px,4.3vw,20px);filter:drop-shadow(0 2px 2px #00152c)}
 [hidden]{display:none!important}
 @media(max-height:520px){#brand{top:18%;left:21%;width:40%}footer{left:78%;width:42%;font-size:13px}#panel{padding:10px}#route{font-size:13px}header{width:96%}.row{margin:5px auto}button{padding:6px 10px}}
 
@@ -236,7 +236,7 @@ progress{width:100%;accent-color:#49ffdc;height:12px}
 <div class=spread><b id=shopTitle></b><b id=cash></b><button id=exit>✕</button></div>
 <div class=row><button class=tab id=bodyTab></button><button class=tab id=colorTab></button><button class=tab id=upgrade></button></div><div id=parts hidden></div><div id=catalog>
 <div class=spread dir=ltr><button id=left>‹</button><div><span id=swatch></span><span id=product></span><div id=pos></div></div><button id=right>›</button></div>
-<div id=hint></div><button id=buy class=main></button></div>
+<div id=hint></div><button id=buy class=main></button><button hidden id=coinsAd></button><button hidden id=trialAd></button></div>
 </div>
 <div id=purse hidden></div><div id=warning hidden></div>
 <div id=brand><h1>SOLARA</h1><b>ISLAND FLIGHT</b></div>
@@ -255,11 +255,11 @@ progress{width:100%;accent-color:#49ffdc;height:12px}
 <div id=stats></div>
 <div id=pay><div><b id=income></b><small id=breakdown></small></div><strong id=amount></strong></div>
 <div id=ground hidden><div id=task></div><div id=kitTitle></div><div id=kit><button></button><button></button><button></button></div></div>
-<div id=actions><button id=home></button><button id=replay>↻</button><button class=main id=again></button></div><button id=bank hidden></button><div id=review><span id=xpText></span><button id=watch hidden></button></div>
+<button id=doubleAd hidden></button><div id=actions><button id=home></button><button id=replay>↻</button><button class=main id=again></button></div><button id=bank hidden></button><div id=review><span id=xpText></span><button id=watch hidden></button></div>
 </div>
 <div id=atlas hidden>
 <div class=spread><b id=atlasTitle></b><button id=closeAtlas>✕</button></div>
 <div class=spread dir=ltr><button id=backPage>‹</button><div id=isle></div><button id=fwdPage>›</button></div>
 <div id=tiles dir=ltr></div><div id=progress></div>
 </div>
-<script src=three.js></script><script src=ui.js></script></html>
+<div id=adCover hidden style="position:fixed;inset:0;background:#00172ce6;z-index:9999;place-content:center;display:grid;gap:16px"><button id=reviveAd hidden></button><button id=declineAd hidden></button></div><script src=three.js></script><script src=ads.js></script><script src=ui.js></script></html>

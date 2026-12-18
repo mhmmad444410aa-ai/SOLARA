@@ -33,3 +33,10 @@ Tested free perk selection/reload/consumption, multitouch brake steering, repair
 3. Added workshop, five ranks, five achievements and a separate daily gift. Tested duplicate claims, upgrade balances after reload, a race trophy and unchanged wallet/XP after replay. Replays sample poses in memory and thin out on long flights.
 4. Idle flight initially won several races and pursuits. Reworked flight paths and pursuit scoring. The expanded idle test also caught levels 5, 15 and 25. Changed that pattern. Final systems_test.py recorded zero idle wins in 120 with all upgrades. sweep.py completed all 120 using programmatic steering without upgrades. This validates reachability, not human difficulty.
 5. Checked catalog purchases, migration, result layouts, brakes, retries, offline touch and APK assets. Android versionCode 7 uses the prior test certificate, verified v2 and v3. No physical device testing or production signing. Website and Android saves are independent.
+
+## 5.0
+1. Separated game-side rewards from a future native provider. No installed ad interface, ad SDK, network permission or official IDs. Mock-only tests covered disabled UI, reward callbacks, duplicates, dismissal, timeout, offline failure and interstitial cadence.
+2. Tested all 81 paint transactions, equipped state after reload and migration from a shared-paint save.
+3. Replaced the flat shield with a Fresnel shell, redrew hearts, added smoother pitch and reviewed mobile Chromium captures. Store screenshots use test saves.
+4. Extended the campaign to 144. Scripted steering completed all courses. Fully upgraded idle flights scored zero wins.
+5. Built versionCode 8 with the prior test certificate, verified APK assets and tested the standalone offline touch controls. No physical device, production key or live Huawei tests.

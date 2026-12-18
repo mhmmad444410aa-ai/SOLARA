@@ -16,7 +16,7 @@ with sync_playwright() as p:
  }""")
  page.reload()
  assert js("coins===6600&&tuning.join()==='3,3,3'&&giftDay===today()")
- idle=js("""()=>{let out=[]; for(let i=0;i<120;i++){level=i;start(); for(let j=0;j<4000&&mode==='fly';j++)update(1/30);out.push([i,mode,hits,tracking(),place()])}return out}""")
+ idle=js("""()=>{let out=[]; for(let i=0;i<144;i++){level=i;start(); for(let j=0;j<4000&&mode==='fly';j++)update(1/30);out.push([i,mode,hits,tracking(),place()])}return out}""")
  print("Idle wins", [a for a in idle if a[1]!="lost"])
  js("""()=>{level=1;start();for(let j=0;j<4000&&mode==='fly';j++){let r=rings.find(r=>r.d>dist);if(r){tx=r.u;ty=r.v}update(1/30)}}""")
  assert js("mode==='win'&&(trophies&2)&&xp>0")

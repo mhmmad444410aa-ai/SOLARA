@@ -4,7 +4,7 @@ B=${BUILD_TOOLS:-../android-15}
 J=${ANDROID_JAR:-../android-35/android.jar}
 D=build
 mkdir -p "$D"
-java com.sun.tools.javac.Main -source 8 -target 8 -bootclasspath "$J:$B/core-lambda-stubs.jar" -d "$D" Game.java
+java com.sun.tools.javac.Main -source 8 -target 8 -bootclasspath "$J:$B/core-lambda-stubs.jar" -d "$D" Game.java AdGateway.java
 "$B/d8" --min-api 26 --lib "$J" --output "$D" "$D"/games/solara/light/*.class
 "$B/aapt" package -f -M AndroidManifest.xml -I "$J" -S res -A assets -F "$D/base.apk"
 zip -jq "$D/base.apk" "$D/classes.dex"

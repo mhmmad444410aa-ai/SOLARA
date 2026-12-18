@@ -10,7 +10,7 @@ with sync_playwright() as p:
  js=page.evaluate
  results=js("""()=>{
  let runs=[],patterns=new Set(),lastSpeed=0
- for(let i=0;i<120;i++){
+ for(let i=0;i<144;i++){
   if(unlocked!==i)throw Error('unlock '+i)
   level=i;start()
   if(speed()<=lastSpeed)throw Error('speed')
@@ -26,7 +26,7 @@ with sync_playwright() as p:
  return [patterns.size,runs,coins]
  }""")
  print(results[0],results[1][-1],results[2])
- assert results[0]==120 and all(a[1]=='win' for a in results[1])
+ assert results[0]==144 and all(a[1]=='win' for a in results[1])
  page.reload()
- assert js('unlocked===119&&level===119')
+ assert js('unlocked===143&&level===143')
  assert not errors,errors

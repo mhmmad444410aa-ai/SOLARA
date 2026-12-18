@@ -1,0 +1,51 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+ page=b.new_page(viewport=dict(width=390,height=800),offline=True,locale='ar')
+ errors=[]
+ page.on('pageerror',lambda e:errors.append(str(e)))
+ page.route('https://appassets.androidplatform.net/*',lambda r:r.fulfill(path='assets/'+r.request.url.split('/')[-1]))
+ page.goto('https://appassets.androidplatform.net/index.html')
+ js=page.evaluate
+ assert js("typeof SolaraAds==='undefined'&&$('adCover').hidden")
+ js("$('paint').click();$('left').click()")
+ assert js("$('coinsAd').hidden&&$('trialAd').hidden")
+ js("menu();start();panel('win')")
+ assert js("$('doubleAd').hidden")
+ page.add_init_script("""window.calls=[];window.SolaraAds={ready:()=>true,show:(slot,id)=>{calls.push([slot,id]);return true}}""")
+ page.reload()
+ js("""()=>{
+ window.done=(ok=true)=>solaraAdDone(calls[calls.length-1][1],ok)
+ window.slot=()=>calls[calls.length-1][0]
+ coins=0;menu();$('paint').click();$('left').click();$('coinsAd').click();$('coinsAd').click()
+ }""")
+ assert js("calls.length===1&&slot()==='COINS'")
+ js('solaraAdDone(99,true);done(false);done()')
+ assert js("coins===0&&$('adCover').hidden")
+ js("$('coinsAd').click();done();done()")
+ assert js("coins===500&&JSON.parse(localStorage.solara).coins===500")
+ js("$('trialAd').click();done()")
+ assert js("slot()==='TRIAL'&&frames[8].visible&&!owned[0][8]&&air===0")
+ js("life=0;ads.crash();$('reviveAd').click();done();done()")
+ assert js("slot()==='REVIVE'&&mode==='pause'&&life===1")
+ js("$('again').click();life=0;ads.crash()")
+ assert js("mode==='lost'")
+ js("start();panel('win')")
+ assert js("frames[0].visible&&!frames[8].visible")
+ before,bonus=js('[coins,earn]')
+ js("$('doubleAd').click();done();done();$('doubleAd').click()")
+ assert js("slot()==='DOUBLE'") and js('coins')==before+bonus
+ js("for(let i=0;i<3;i++){start();panel('win')};$('again').click()")
+ assert js("slot()==='BREAK'&&mode==='win'")
+ js("done(false)")
+ assert js("mode==='fly'&&$('adCover').hidden")
+ js("life=0;ads.crash();$('declineAd').click()")
+ assert js("mode==='lost'")
+ js("""()=>{menu();$('paint').click();window.initial=coins;SolaraAds.show=()=>{throw Error('offline')};$('coinsAd').click()}""")
+ assert js("coins===initial&&$('adCover').hidden")
+ js("""()=>{let t=window.setTimeout;window.setTimeout=(f,n)=>n===90000?(window.expire=f,42):t(f,n)
+ SolaraAds.show=(slot,id)=>{calls.push([slot,id]);return true};$('coinsAd').click();expire();done();window.setTimeout=t}""")
+ assert js("coins===initial&&$('adCover').hidden")
+ print('Disabled build, four rewards, cancellation, repeat, timeout, offline and interstitial passed')
+ assert not errors,errors

@@ -1,8 +1,8 @@
 # SOLARA
 
-**Island Flight · v4.0** — Fly across 120 campaign levels and ten regions. Choose from nine aircraft and ten paint schemes.
+**Island Flight · v5.0** — Fly across 144 campaign levels and twelve regions. Choose from nine aircraft and ten paint schemes.
 
-[Play in your browser](https://solara-island-flight-7852.mhmmad444410aa.chatgpt.site/) · [Download Android APK](https://raw.githubusercontent.com/mhmmad444410aa-ai/SOLARA/main/downloads/Solara-4.0.apk) · [Release files](https://github.com/mhmmad444410aa-ai/SOLARA/releases/tag/v4.0.0)
+[Play in your browser](https://solara-island-flight-7852.mhmmad444410aa.chatgpt.site/) · [Download Android APK](https://raw.githubusercontent.com/mhmmad444410aa-ai/SOLARA/main/downloads/Solara-5.0.apk) · [Release files](https://github.com/mhmmad444410aa-ai/SOLARA/releases/tag/v5.0.0)
 
 Android 8+ with a current WebView and WebGL. The APK uses a test certificate. Progress is stored locally and is separate between the website and the app.
 
@@ -32,7 +32,7 @@ check.py includes scripted runs and a temporary test wallet for the all-items pu
 
 ## 3.0
 Campaign is the default. Tap the level name to open a 12-level map page. Cycle modes for Classic and Challenge. Each level raises base speed by 0.12 m/s, from 12 to 26.28. Two 2.5-second brake charges per run (tap Brake or press Space). Win for one star, collect every ring for another and finish at full health for the third. Stage awards accumulate across runs. Completion bonus is 50 + 3 per prior level. First completion of each zone finale pays an extra 600. Existing purchases remain unlocked.
-Run sweep.py for 120 full automated routes, campaign.py for map and win UI, regression.py for layouts and migration, daily_test.py for daily replay and verify_web.py after python pack.py. Screenshots are from Chromium; partial result and catalog tests seed fixture data.
+Run sweep.py for 144 full automated routes, campaign.py for map and win UI, regression.py for layouts and migration, daily_test.py for daily replay and verify_web.py after python pack.py. Screenshots are from Chromium; partial result and catalog tests seed fixture data.
 
 ## 3.1
 Choose Endless on the home screen. Survive 12 gates per sector. A missed gate costs a heart. Each sector adds 200 coins and restores one brake up to two. Speed rises from 14 to 29 m/s before boost. Pause and select Finish & bank to keep earnings before exiting. Home abandons an unfinished flight. Green gates restore a heart or add a shield, violet gates double the ring reward. Run endless_test.py for the new scenarios.
@@ -51,8 +51,26 @@ Missions rotate after completion. Earn 180 for 18 rings, 240 for 8 flying coins 
 | 4, 6 | Intercept enough orange cargo crates. |
 | 0 | Reach the ring target and the finish before the storm timer runs out. |
 
-Tap your rank for achievements and 350 coins once per UTC day. Open Hangar → Workshop to improve boost power, steering and post-impact immunity. Each upgrade costs 800, 2,200 and 4,800 coins in succession. Tap twice to confirm. Aurora costs 43,000 and Helios costs 49,000. All aircraft share flight physics.
+Tap your rank for achievements and 350 coins once per UTC day. Open Hangar → Workshop to improve boost power, steering and post-impact immunity. Each upgrade costs 800, 2,200 and 4,800 coins in succession. Tap twice to confirm. See the 5.0 price list below. All aircraft share flight physics.
 
 Use Watch flight on the results screen. The latest flight lives in memory until you leave or start another flight. Playback cannot settle rewards again. Scenery frames the course. Mines and missed Endless gates cause damage. Water uses simulated highlights and ripples.
 
 Run systems_test.py to test daily gifts, the workshop, idle flights, achievements and replay settlement. Tests use Chromium, SwiftShader and Playwright. Wallet fixtures are local to test contexts.
+
+## 5.0 · Prism Fjord and Solar Causeway
+
+144 courses, 432 stars, smoother pitch, a full shield bubble and new health indicators. Each aircraft remembers its own finish. Ember is included. Existing global paint rights carry over to every aircraft. Purchases made after migration apply only to the equipped aircraft. All prices are in game coins.
+
+| Aircraft | Price | Paint range |
+|---|---:|---:|
+| Kestrel | Free | 2,000–3,000 |
+| Skylark | 6,500 | 3,000–5,000 |
+| Vortex | 12,000 | 4,500–7,500 |
+| Eclipse | 19,000 | 6,000–10,000 |
+| Manta | 45,000 | 9,000–18,000 |
+| Phoenix | 65,000 | 14,000–26,000 |
+| Imperial | 92,000 | 22,000–44,000 |
+| Aurora | 80,000 | 18,000–36,000 |
+| Helios | 100,000 | 25,000–50,000 |
+
+Offline build with ads disabled. See [Huawei integration notes](HUAWEI_ADS.md). Run garage_test.py for per-aircraft purchases and upgrade migration. Run ads_test.py for disabled mode and simulated provider callbacks. The launch trailer shows the earlier 4.0 campaign.

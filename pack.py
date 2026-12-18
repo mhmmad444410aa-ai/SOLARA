@@ -6,7 +6,7 @@ with ZipFile('build/Solara.apk') as z:
  for f in Path('assets').iterdir():
   assert f.read_bytes()==z.read(str(f))
  html=z.read('assets/index.html').decode()
- for file in ['three.js','ui.js']:
+ for file in ['three.js','ads.js','ui.js']:
   html=html.replace('<script src='+file+'></script>','<script>\n'+z.read('assets/'+file).decode()+'\n</script>')
  html=html.replace('<html lang=', '<!-- '+z.read('assets/LICENSE.txt').decode()+' -->\n<html lang=')
  Path('build/Solara.html').write_text(html)
