@@ -1,10 +1,12 @@
 # SOLARA
 
-**Island Flight · v5.0** — Fly across 144 campaign levels and twelve regions. Choose from nine aircraft and ten paint schemes.
+**Island Flight** — Fly across 144 campaign levels and twelve regions. Choose from nine aircraft and ten paint schemes.
 
-[Play in your browser](https://solara-island-flight-7852.mhmmad444410aa.chatgpt.site/) · [Download Android APK](https://raw.githubusercontent.com/mhmmad444410aa-ai/SOLARA/main/downloads/Solara-5.0.apk) · [Release files](https://github.com/mhmmad444410aa-ai/SOLARA/releases/tag/v5.0.0)
+[Play the browser edition](https://solara-island-flight-7852.mhmmad444410aa.chatgpt.site/) · [Download Android APK · v5.0.1](https://github.com/mhmmad444410aa-ai/SOLARA/releases/download/v5.0.1/SOLARA-5.0.1-Release.apk) · [Release notes and verification files](https://github.com/mhmmad444410aa-ai/SOLARA/releases/tag/v5.0.1)
 
-Android 8+ with a current WebView and WebGL. The APK uses a test certificate. Progress is stored locally and is separate between the website and the app.
+Android 8+ with a current WebView and WebGL. The v5.0.1 APK is production-signed. Progress is stored locally and is separate between the website and the app.
+
+[Version 5.0](https://github.com/mhmmad444410aa-ai/SOLARA/releases/tag/v5.0.0) is a legacy test-signed build. v5.0.1 cannot update it in place. Uninstalling can erase local progress; use a different device or a clean emulator if you want to try v5.0.1 without removing 5.0.
 
 <img src="store/play4-1.png" width="240" alt="City race"> <img src="store/finish4.png" width="240" alt="Flight rewards">
 
