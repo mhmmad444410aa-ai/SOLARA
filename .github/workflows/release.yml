@@ -1,0 +1,93 @@
+name: SOLARA signed production release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release.yml'
+      - 'AndroidManifest.xml'
+      - 'build.sh'
+      - 'Game.java'
+      - 'AdGateway.java'
+      - 'assets/**'
+      - 'res/**'
+permissions:
+  contents: read
+concurrency:
+  group: solara-production
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android tools and compile unsigned APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          export BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          bash build.sh unsigned
+      - name: Sign using private production key and verify
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${KEYSTORE_BASE64:?Missing KEYSTORE_BASE64}"
+          : "${KEYSTORE_PASSWORD:?Missing KEYSTORE_PASSWORD}"
+          : "${KEY_ALIAS:?Missing KEY_ALIAS}"
+          : "${KEY_PASSWORD:?Missing KEY_PASSWORD}"
+          keyfile="$(mktemp "$RUNNER_TEMP/solara.XXXXXXXX")"
+          trap 'rm -f "$keyfile"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keyfile"
+          B="$ANDROID_HOME/build-tools/35.0.0"
+          mkdir -p dist
+          apk=dist/SOLARA-5.0.1-Release.apk
+          "$B/apksigner" sign --ks "$keyfile" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --v2-signing-enabled true --v3-signing-enabled true --out "$apk" build/aligned.apk
+          "$B/apksigner" verify --verbose --print-certs "$apk" | tee dist/signature-verification.txt
+          grep -Fq 'Verified using v2 scheme (APK Signature Scheme v2): true' dist/signature-verification.txt
+          grep -Fq 'Verified using v3 scheme (APK Signature Scheme v3): true' dist/signature-verification.txt
+          grep -Fiq 'Signer #1 certificate SHA-256 digest: 1b0b198b1a0ae60172f9df995042460f0013de20e82fc8dfbb55fa93cf1c8a81' dist/signature-verification.txt
+          "$B/zipalign" -c 4 "$apk"
+          "$B/aapt" dump badging "$apk" > build/badging.txt
+          grep -Fq "package: name='games.solara.light' versionCode='9' versionName='5.0.1'" build/badging.txt
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          with ZipFile('dist/SOLARA-5.0.1-Release.apk') as apk:
+              assert apk.testzip() is None
+              assert 'classes.dex' in apk.namelist()
+              for file in Path('assets').rglob('*'):
+                  if file.is_file():
+                      assert apk.read(file.as_posix()) == file.read_bytes(), file
+          PY
+          rm -f dist/*.idsig
+          (cd dist && sha256sum SOLARA-5.0.1-Release.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SOLARA-5.0.1-Release
+          path: dist/
+          if-no-files-found: error
+      - name: Publish verified APK to GitHub Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v5.0.1 dist/SOLARA-5.0.1-Release.apk dist/SHA256SUMS.txt dist/signature-verification.txt --target "$GITHUB_SHA" --title "SOLARA 5.0.1 - Production signed" --notes "Production-signed offline Android APK; 144 courses. Signature, expected certificate, alignment, manifest and embedded assets verified in CI. No live ads or physical-device test. A previous test-signed APK must be uninstalled first (local progress may be lost)."
