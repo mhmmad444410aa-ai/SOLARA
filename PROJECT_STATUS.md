@@ -26,3 +26,10 @@ Public site access enabled at owner request. Endless sectors, personal best, spe
 
 ## 3.2 (Android 6th build, versionCode 6)
 Tested free perk selection/reload/consumption, multitouch brake steering, repaired health after damage, small and landscape results in five languages, daily rewards, campaign sweep and Endless. Updated the old Endless expected balance to include one 180-coin mission payout and verified it after reload. Local test logs in results32.log, standalone.log and endless.log. Live public Chromium smoke test reached the menu, started a flight and paused. Same Android testing certificate as 3.1 and v2/v3 signatures verified. Physical mobile and battery testing pending.
+
+## 4.0 · Mixed campaign
+1. Added two waypoint-steered racers with mine avoidance, tracking by distance in range, cargo intercepts and 12 timed storm finales. The yellow pursuit target follows the course at a fixed lead. Rivals use local steering rules.
+2. Added city, peaks, tunnel and cave scenery alongside islands. Scenery is decorative. Added simulated water highlights, clustered clouds, rain, weather lighting, airframes and results effects. Checked mobile-width renders in Chromium.
+3. Added workshop, five ranks, five achievements and a separate daily gift. Tested duplicate claims, upgrade balances after reload, a race trophy and unchanged wallet/XP after replay. Replays sample poses in memory and thin out on long flights.
+4. Idle flight initially won several races and pursuits. Reworked flight paths and pursuit scoring. The expanded idle test also caught levels 5, 15 and 25. Changed that pattern. Final systems_test.py recorded zero idle wins in 120 with all upgrades. sweep.py completed all 120 using programmatic steering without upgrades. This validates reachability, not human difficulty.
+5. Checked catalog purchases, migration, result layouts, brakes, retries, offline touch and APK assets. Android versionCode 7 uses the prior test certificate, verified v2 and v3. No physical device testing or production signing. Website and Android saves are independent.

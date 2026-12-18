@@ -195,7 +195,10 @@ for(let k=0;k<6;k++){
     obj(g,rock,l%2?0x008653:0x85cb21,a-s*.16*c+sin(t)*1.2,1.7+c,b+cos(t)*1.2,.59,.32,1.87).rotation.set(.27,t,0,'YXZ')
    }
   }
-  for(let j=0;j<8;j++)obj(g,rock,0xfff9e9,s*(28+rnd()*64),16+rnd()*11,-rnd()*30,7+rnd()*9,2+rnd()*4,7)
+  for(let j=0;j<4;j++){
+   const cx=s*(22+rnd()*52),cy=17+rnd()*11,cz=-rnd()*30
+   for(let l=-1;l<=1;l++)obj(g,ball,0xfff9e9,cx+l*6,cy+(l?0:1.5),cz,7,l?1.9:3.8,5)
+  }
   for(let j=0;j<4;j++)obj(g,rock,0x436684,s*(46+rnd()*53),0,-rnd()*33,18,rnd()*36+8,18)
  }
  for(let j=0;j<90;j++)obj(g,rock,foam,rnd()*44-22,.22,-rnd()*30,.2+rnd()*1.5,.018,.032+rnd()*.06)
@@ -362,10 +365,10 @@ const languages=['ar','en','pt-BR','ru','tr']
 let lang=saved.v===2?integer(saved.lang,4,1):1
 let w=labels[lang],tr=strings[lang],mode='menu',route=integer(saved.route,2)
 const colors=[0xe92a1e,0x0084fc,0xbc39ff,0x17b560,0xff9a00,0x03dacc,0xff3987,0xf5f4ee,0x192036,0xffc128]
-const names=[['Kestrel','Skylark','Vortex','Eclipse','Manta','Phoenix','Imperial'],['Ember','Cobalt','Iris','Fern','Citrus','Lagoon','Orchid','Glacier','Obsidian','Solar Gold']]
-const prices=[[0,3000,5000,7000,30000,40000,50000],[0,0,0,0,0,450,850,1350,1950,2700]]
+const names=[['Kestrel','Skylark','Vortex','Eclipse','Manta','Phoenix','Imperial','Aurora','Helios'],['Ember','Cobalt','Iris','Fern','Citrus','Lagoon','Orchid','Glacier','Obsidian','Solar Gold']]
+const prices=[[0,3000,5000,7000,30000,40000,50000,43000,49000],[0,0,0,0,0,450,850,1350,1950,2700]]
 let owned=prices.map((list,t)=>list.map((cost,i)=>!cost||!!(saved.owned&&saved.owned[t]&&saved.owned[t][i]===true)))
-let paint=owned[1][saved.paint]?integer(saved.paint,9):0,air=owned[0][saved.air]?integer(saved.air,6):0
+let paint=owned[1][saved.paint]?integer(saved.paint,9):0,air=owned[0][saved.air]?integer(saved.air,8):0
 let coins=integer(saved.coins,1e9),muted=!!saved.muted,challenge=saved.challenge===true
 let best=Array.from({length:127},(_,i)=>integer(saved.best&&saved.best[i],1e7))
 let medals=best.map((_,i)=>integer(saved.medals&&saved.medals[i],7))
@@ -488,8 +491,13 @@ function buildTour(){
  let stride=28-3*k,style=level%5
  for(let i=0;i<length;i++){
  const d=28+stride*i,t=i*(.74+.25*k),a=t+phase
- let u=[sin(a),cos(a)*.7+sin(a*1.7)*.3,sin(a*.8),cos(a*1.22),sin(a)*cos(a*.38)][style]*(3.2+2.6*k)
+ let u=[sin(a),cos(a)*.7+sin(a*1.7)*.3,sin(a*.8),cos(a*1.22),sin(a+.48*sin(a*.38))][style]*(3.2+2.6*k)
  let v=6+(1.6+1.9*k)*[cos(a*1.31),sin(a),sin(a*1.54),cos(a*.77),sin(1.32*a)][style]
+ // Sweep away from centre so parked aircraft cannot farm speed pads or tracking.
+ if(objective===1||objective===2||objective===3){
+  const angle=a+.24*sin(phase+i*.55)
+  u=(4.2+1.5*k)*sin(angle);v=6+(3.1+.7*k)*cos(angle)
+ }
  if(!i){u=0;v=6}
  rings.push({u,v,d})
  if(i&&i<length-1&&(i+level)%3===0)pickups.push({d:d+stride*.44,u:u-Math.sign(u)*2.65,v:v+(v>6?-1.7:1.7),got:false})
@@ -588,7 +596,7 @@ $('replay').onclick=start
 const stage=()=>day?6:tour?level+7:route+(challenge?3:0),money=n=>'◉ '+n.toLocaleString('en-US')
 function save(){
  try{
- localStorage.solara=JSON.stringify({v:2,dailyDate,mission,progress,pending,personal,tour,level,unlocked,claimed,lang,route,paint,muted,best,medals,coins,owned,air,challenge,sensitivity,invert,assist,shake,resolution})
+ localStorage.solara=JSON.stringify({v:2,xp,trophies,giftDay,tuning,dailyDate,mission,progress,pending,personal,tour,level,unlocked,claimed,lang,route,paint,muted,best,medals,coins,owned,air,challenge,sensitivity,invert,assist,shake,resolution})
  $('warning').hidden=true;return true
  }catch{$('warning').textContent=tr[22];$('warning').hidden=false;return false}
 }
@@ -616,6 +624,7 @@ $('audio').onchange=e=>{muted=!e.target.checked;beep(420,610);save()}
 $('lang').onchange=e=>{lang=e.target.selectedIndex;menu();options()}
 $('mode').onclick=()=>{if(tour){tour=false;challenge=false}else if(!challenge)challenge=true;else{tour=true;challenge=false}menu()}
 function preview(t,i){
+ $('upgrade').classList.remove('active');$('upgrade').textContent=loc(23);$('catalog').hidden=false;$('parts').hidden=true
  tab=t;item=(i+names[t].length)%names[t].length;confirming=false
  model(tab?air:item,tab?item:paint)
  $('rotateHelp').textContent='↔  '+['اسحب لتدوير الطائرة','Drag to rotate','Arraste para girar','Проведите для поворота','Döndürmek için sürükle'][lang]
@@ -725,7 +734,8 @@ function menu(){
  let status=document.createElement('span');status.id='missionHome'
  status.textContent=pending?gt(11)+' • '+gt(pending):gt(4+mission%3)+'  \u2066'+progress+' / '+goals[mission%3]+'\u2069  ·  '+money(prizes[mission%3])
  $('best').appendChild(status)
- $('start').textContent=w[0]+'  ✈'
+ locate();profile()
+ $('start').textContent=w[0]+'   /   '+loc(objective)+(tour?'  ·  '+loc(38+terrain):'')
  course();save()
 }
 function info(str,seconds){$('note').textContent=str;$('note').hidden=false;notice=seconds}
@@ -736,6 +746,7 @@ function hud(){
  $('combo').textContent=points+'  ×'+min(5,max(1,chain))
 }
 function start(){
+ $('fxLayer').textContent=''
  runPerk=pending;pending=0
  if(runPerk)save()
  centers=missionPay=0;damaged=false;missionText=''
@@ -752,10 +763,12 @@ function start(){
  shield=false;burst=0;$('guide').hidden=$('instructions').hidden=false;$('instructions').textContent=w[5];mode='fly';x=tx=dist=points=hits=roll=time=chain=boost=flash=0;y=ty=6;life=3
  for(let el of document.querySelectorAll('header,footer,#brand,#panel'))el.hidden=true
  $('hud').hidden=false
+ film=[];filmStep=.05;playing=false;locate()
  if(endless)sectorPath();else{course();markGates()}
+ plan();if(objective)$('instructions').textContent=loc(4+objective)
  if(runPerk===1)shield=true
  if(runPerk===2)magnet=12
- hud();info(endless?fx(1)+' 1':w[13]+'  ◎ '+target,1.5);beep(160,390)
+ record();hud();info(objective?loc(objective):endless?fx(1)+' 1':w[13]+'  ◎ '+target,1.5);beep(160,390)
 }
 function panel(state){
  if(mode!=='fly')return
@@ -772,13 +785,13 @@ function panel(state){
  earn+=75+first+extra
  }
  if(state!=='pause'){
- settleMission();coins+=earn
+ rewardXP(state==='win');settleMission();coins+=earn
  if(endless){newRecord=points>personal;personal=max(personal,points)}
  }
  $('dial').hidden=true
  $('guide').hidden=$('instructions').hidden=true;mode=state;drag=null;keys.clear()
  $('panel').hidden=false;$('note').hidden=$('hud').hidden=true
- results(state)
+ results(state);finishFlight(state)
  $('panel').classList.toggle('split',state!=='pause')
  groundPanel(state==='pause')
  if(state!=='pause'){if(!endless)best[id]=max(best[id],points);save();beep(state==='win'?440:150,state==='win'?1120:45,.48)}
@@ -822,6 +835,7 @@ function mineX(a){return a.u+(campaign()?sin(time*(1+level*.009)+a.d)*(level/100
 function update(dt){
  time+=dt
  if(mode!=='fly')return
+ immunity=max(0,immunity-dt);impact=max(0,impact-dt)
  tx=clamp(tx+dt*13*(keys.has('ArrowRight')-keys.has('ArrowLeft')),-7,7)
  ty=clamp(ty+dt*11*(keys.has('ArrowUp')-keys.has('ArrowDown')),2,11)
  let old=dist
@@ -835,47 +849,54 @@ function update(dt){
  let brakeText=txt[9]+(brake?' '+brake.toFixed(1):' ×'+reserve)
  if($('brake').textContent!==brakeText)$('brake').textContent=brakeText
  $('brake').disabled=!!brake||!reserve
- const velocity=(speed()+(boost?4:0))*(brake?.46:1)
+ const velocity=(speed()+(boost?4+.8*tuning[0]:0))*(brake?.46:1)
  dist+=dt*velocity
  const reading=Math.round(velocity*3.6)+' km/h'
  if($('velocity').textContent!==reading)$('velocity').textContent=reading
  const segment=endless?fx(1)+' '+(sector+1):campaign()?txt[1]+' '+(level+1):day?dailyNames[lang]:w[route+1]
  if($('segment').textContent!==segment)$('segment').textContent=segment
- x+=clamp(tx-x,-dt*15,dt*15)
- y+=clamp(ty-y,-dt*12,dt*12)
+ let agility=dt*(1+.1*tuning[1]);x+=clamp(tx-x,-agility*15,agility*15)
+ y+=clamp(ty-y,-agility*12,agility*12)
  roll+=dt*6*(clamp((x-tx)*.34,-.78,.78)-roll)
  if((notice-=dt)<0)$('note').hidden=true
+ if(objective===1||objective===2)opponents(dt,dt*velocity)
  for(let r of rings)if(old<r.d&&dist>=r.d){
- passed++;if(Math.hypot(x-r.u,y-r.v)<2.32){
+ const segment=(track-lastTrackDist)/(r.d-(rings[passed-1]?.d||0))
+ lastTrackDist=track;passed++
+ if(objective===2?segment>=.5:Math.hypot(x-r.u,y-r.v)<(objective===3?1.94:2.32)){
  burst=.48;bx=x;by=y
- let perfect=Math.hypot(x-r.u,y-r.v)<.62
- let multiplier=r.kind===2?2:1
+ let perfect=objective===2?segment>=.95:Math.hypot(x-r.u,y-r.v)<.62
+ let multiplier=objective===3?2:r.kind===2?2:1
  earn+=(perfect?15:10)*multiplier
- if(r.kind===1){if(life<3)life++;else shield=true}
+ if(r.kind===1&&![1,2,3].includes(objective)){if(life<3)life++;else shield=true}
  if(perfect){shield=true;centers++}
  hits++;chain++;let gain=100*min(chain,5)*multiplier;points+=gain
- if(chain%3===0)boost=2.3
+ if(objective===1||chain%3===0)boost=2.3
  if(chain%4===0)magnet=max(magnet,6)
- info((r.kind===1?'♥ ':r.kind===2?'×2 ':'')+'+'+gain+(perfect?' ◈ '+shieldLabel[lang]:chain%3?'':'  ⚡ '+w[14]),.85);beep(490+chain*12,1060)
+ info(([1,2,3].includes(objective)?'':r.kind===1?'♥ ':r.kind===2?'×2 ':'')+'+'+gain+(perfect?' ◈ '+shieldLabel[lang]:chain%3?'':'  ⚡ '+w[14]),.85);beep(490+chain*12,1060)
  }else{chain=boost=0
  if(endless){life--;flash=.38;beep(130,50);info('−1 ♥',.7);if(!life)return panel('lost')}
- else info(w[13]+'  '+hits+' / '+target,.8)}
+ else info(objective?statusText():w[13]+'  '+hits+' / '+target,.8)}
  hud()
  }
  for(let r of pickups)if(!r.got&&old<r.d&&dist>=r.d&&Math.hypot(x-r.u,y-r.v)<(magnet?6:1.58)){
  r.got=true;collected++;earn+=35;hud();beep(760,1480);info('+35 ◉',.65)
  }
  for(let r of hazards)if(old<r.d&&dist>=r.d&&Math.hypot(x-mineX(r),y-r.v)<1.84){
- if(shield)shield=false;else{life--;damaged=true}flash=.5;chain=boost=0;beep(130,36,.32);hud();if(!life)return panel('lost')
+ if(immunity>0)continue
+ if(shield)shield=false;else{life--;damaged=true}
+ immunity=.6*tuning[2];impact=.48;flash=.5;chain=boost=0;beep(130,36,.32);hud();if(!life)return panel('lost')
  }
+ if(objective)$('score').textContent=statusText()
+ record()
  $('fill').style.width=min(100,(endless?(dist-sector*312)/312:dist/rings[length-1].d)*100)+'%'
  if(endless){if(dist>=rings[length-1].d)nextSector();return}
- if(dist>rings[length-1].d+4)panel(hits>=target?'win':'lost')
+ if(dist>raceEnd)panel(completed()?'win':'lost')
 }
 function render(){
  let home=mode==='menu'
  if(cam.view&&cam.view.enabled)cam.clearViewOffset()
- streaks.visible=!home&&boost>0&&resolution===1; shell.visible=shield&&!home
+ streaks.visible=!home&&boost>0&&resolution===1; shell.visible=(shield||immunity>0)&&!home
  sparks.forEach((p,i)=>{
  p.visible=burst>0&&!home
  if(!p.visible)return
@@ -883,7 +904,7 @@ function render(){
  p.position.set(bx+sin(t)*r,by+cos(t)*r,2-burst*6);p.rotation.z=-t
  })
  if(mode==='fly'){
- let r=rings.find(r=>r.d>dist)
+ let r=objective===2?bots[0]:rings.find(r=>r.d>dist)
  $('guide').hidden=!r||!assist
  if(r){
  let a=r.u-x,b=r.v-y
@@ -918,7 +939,7 @@ function render(){
  let k=0
  for(let r of rings){
  let z=dist-r.d
- if(home||z>1||z< -94||k>=gates.length)continue
+ if(home||[1,2,3].includes(objective)||z>1||z< -94||k>=gates.length)continue
  let g=gates[k++];g.visible=true;g.userData.outer.material=gateMaterials[r.kind||0];g.position.set(r.u,r.v,z);g.rotation.z=time*.52
  let sign=g.userData.sign
  sign.visible=!!r.kind&&z<0
@@ -939,6 +960,8 @@ function render(){
  let m=tokens[k++];m.visible=true;let pull=magnet&&Math.hypot(x-r.u,y-r.v)<6?max(0,1+z/9):0;m.position.set(r.u+(x-r.u)*pull,r.v+(y-r.v)*pull,z);m.rotation.y=sin(time*3)*.9
  }
  while(k<tokens.length)tokens[k++].visible=false
+ scenery()
+ $('fxLayer').className=impact>0&&!home?'hit':boost>0&&!home?'fast':''
  renderer.render(scene,cam)
 }
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(mode==='fly')panel('pause')})
@@ -946,6 +969,7 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>render())
 let last=performance.now(),slow=0
 function frame(now){
  requestAnimationFrame(frame)
+ if(playing){if(!document.hidden)projectFilm((now-last)/1000);last=now;return}
  if(document.hidden||!['fly','menu'].includes(mode)){last=now;return}
  let dt=(now-last)/1000
  if(mode==='menu'&&dt<.032)return
@@ -963,4 +987,317 @@ for(let i=0;i<100;i++){
  star.style.cssText='position:absolute;left:'+rnd()*99+'%;top:'+rnd()*35+'%;width:2px;height:2px;background:#fffcd5;border-radius:50%;opacity:'+rnd()
  $('stars').appendChild(star)
 }
+// Pilot profile, UTC rewards and workshop.
+const pilotStrings=[
+'حلقات|سباق|مطاردة|شحنات|تحدي الوقت|تجاوز المنافس باستخدام الأسهم الزرقاء|ابق خلف الطائرة الصفراء لملء العداد|اجمع الصناديق البرتقالية|حقق الهدف قبل انتهاء الوقت|الطيار|المحرك|المناورة|الدرع|المكافأة اليومية|استلم|الإنجازات|فوز أول|فوز بسباق|مطاردة ناجحة|أكمل تحدي الوقت|اجمع 30 نجمة|أعد المشاهدة|إنهاء العرض|الورشة|التجهيزات|المركز|تتبّع|مبتدئ|طيار|خبير|قائد|أسطورة|أقصى مستوى|تسارع أقوى|توجيه أسرع|ثوانٍ حماية بعد الإصابة|أهداف|أداء كامل|مدينة|جبال|نفق|كهف|جزر',
+'Rings|Race|Pursuit|Cargo|Time trial|Use cyan arrows to beat both rivals|Stay behind the yellow plane to fill the meter|Collect the orange crates|Meet the target before time runs out|Pilot|Engine|Handling|Shield|Daily reward|Claim|Achievements|First win|Win a race|Complete a pursuit|Beat the clock|Earn 30 stars|Watch flight|Exit replay|Workshop|Loadout|Place|Tracking|Rookie|Pilot|Ace|Captain|Legend|Maxed|Stronger boost|Faster steering|Seconds of immunity after impact|Targets|Perfect run|City|Peaks|Tunnel|Cave|Islands',
+'Aros|Corrida|Perseguição|Carga|Contra o tempo|Use as setas azuis e vença o rival|Siga o avião amarelo para encher a barra|Colete as caixas laranja|Atinja a meta antes do fim do tempo|Piloto|Motor|Controle|Escudo|Prêmio diário|Resgatar|Conquistas|Primeira vitória|Vença uma corrida|Complete a perseguição|Vença o relógio|Ganhe 30 estrelas|Ver voo|Sair do replay|Oficina|Equipamento|Posição|Rastreio|Novato|Piloto|Ás|Capitão|Lenda|Máximo|Turbo mais forte|Controle mais rápido|Segundos de proteção após impacto|Alvos|Voo perfeito|Cidade|Picos|Túnel|Caverna|Ilhas',
+'Кольца|Гонка|Погоня|Груз|На время|Обгоните соперника с помощью голубых стрелок|Следуйте за жёлтым самолётом до заполнения шкалы|Собирайте оранжевые ящики|Выполните цель до конца отсчёта|Пилот|Мотор|Манёвр|Щит|Награда дня|Забрать|Достижения|Первая победа|Выиграть гонку|Завершить погоню|Успеть вовремя|Получить 30 звёзд|Смотреть полёт|Закрыть повтор|Мастерская|Оснащение|Место|Слежение|Новичок|Пилот|Ас|Капитан|Легенда|Максимум|Усиление разгона|Быстрое управление|Секунды защиты после удара|Цели|Идеальный полёт|Город|Горы|Тоннель|Пещера|Острова',
+'Halkalar|Yarış|Takip|Kargo|Zamana karşı|Mavi oklarla rakibini geç|Gösterge dolana kadar sarı uçağı takip et|Turuncu kasaları topla|Süre bitmeden hedefe ulaş|Pilot|Motor|Manevra|Kalkan|Günlük ödül|Al|Başarılar|İlk zafer|Yarış kazan|Takibi tamamla|Süreyi geç|30 yıldız kazan|Uçuşu izle|Tekrarı kapat|Atölye|Donanım|Sıra|Takip|Acemi|Pilot|As|Kaptan|Efsane|Maksimum|Güçlü hızlanma|Hızlı kontrol|Çarpışma sonrası koruma süresi|Hedef|Kusursuz uçuş|Şehir|Dağlar|Tünel|Mağara|Adalar'
+].map(a=>a.split('|'))
+const loc=i=>pilotStrings[lang][i]
+let xp=integer(saved.xp,1e9),trophies=integer(saved.trophies,31),giftDay=integer(saved.giftDay,1e7)
+const tuning=[0,1,2].map(i=>integer(saved.tuning&&saved.tuning[i],3))
+const rankSteps=[0,500,2000,6000,15000]
+const pilotRank=()=>rankSteps.filter(n=>xp>=n).length-1
+const rankLabel=()=>loc(27+pilotRank())
+function profile(){
+ const r=pilotRank()
+ $('pilot').textContent='✦ '+rankLabel()+(giftDay<today()?' •':'')
+ $('pilot').title=loc(9)
+ $('rankTitle').textContent=rankLabel()+' · '+fmt(xp)+' XP'
+ $('rankMeter').value=r===4?1:(xp-rankSteps[r])/(rankSteps[r+1]-rankSteps[r])
+ $('gift').textContent=loc(13)+'   ◉ 350  '+(giftDay>=today()?'✓':loc(14))
+ $('gift').disabled=giftDay>=today()
+ $('badgesTitle').textContent=loc(15)
+ $('badges').textContent=''
+ for(let i=0;i<5;i++){
+  let row=document.createElement('div')
+  row.className=trophies&(1<<i)?'unlocked':''
+  row.textContent=(row.className?'★  ':'☆  ')+loc(16+i)
+  $('badges').appendChild(row)
+ }
+}
+$('pilot').onclick=()=>{profile();$('profile').hidden=$('shade').hidden=false}
+$('backPilot').onclick=()=>{$('profile').hidden=$('shade').hidden=true}
+$('gift').onclick=()=>{
+ const d=today(),old=giftDay
+ if(d<=giftDay)return
+ coins+=350;giftDay=d
+ if(!save()){coins-=350;giftDay=old;return}
+ profile();$('wallet').textContent=money(coins);beep(530,990)
+}
+function workshop(){
+ preview(0,air)
+ $('upgrade').classList.add('active');$('bodyTab').classList.remove('active')
+ $('catalog').hidden=true;$('parts').hidden=false;$('parts').textContent=''
+ for(let i=0;i<3;i++){
+  const b=document.createElement('button'),n=tuning[i],price=[800,2200,4800][n]
+  const detail=i===0?'+'+n*20+'%':i===1?'+'+n*10+'%':(n*.6).toFixed(1)+'s'
+  b.innerHTML='<span>'+loc(10+i)+'  '+n+'/3<small>'+loc(33+i)+' · '+detail+'</small></span><b>'+(n===3?loc(32):money(price))+'</b>'
+  b.disabled=n===3||coins<price
+  b.onclick=()=>{
+   if(n!==tuning[i]||n>=3||coins<price)return
+   if(!b.dataset.confirm){b.dataset.confirm='yes';b.querySelector('b').textContent=tr[21]+' '+money(price);return}
+   tuning[i]++;coins-=price
+   if(!save()){tuning[i]--;coins+=price;return}
+   beep(330,790);workshop()
+  }
+  $('parts').appendChild(b)
+ }
+}
+$('upgrade').onclick=workshop
+let objective=0,terrain=4,weather=0,raceEnd=0,deadline=0,track=0,immunity=0,xpGain=0,impact=0
+const missionAt=i=>(i+1)%10===0?4:[0,1,2,3,0,3,1,2,0,4][i%10]
+function locate(){
+ objective=campaign()?missionAt(level):0
+ terrain=campaign()?(level+4+Math.floor(level/10))%5:4
+ weather=campaign()?(objective===4?3:level%7===3?2:level%5===2?1:0):0
+}
+const bots=[]
+for(let i=0;i<2;i++){
+ let g=group(),paintAI=i?0xff5349:0xffbf0a
+ obj(g,ball,paintAI,0,0,0,.48,.46,2.2)
+ obj(g,ball,ink,0,.33,-.31,.36,.35,.82)
+ for(let s of [-1,1]){
+  obj(g,ball,paintAI,s*1.41,0,.04,1.75,.12,.59).rotation.y=-s*.26
+  obj(g,ball,ink,s*2.32,.01,.28,.18,.132,.52)
+  obj(g,ball,paintAI,s*.58,.05,1.66,.96,.1,.31)
+  obj(g,ball,ink,s*.4,.45,1.6,.09,.76,.35).rotation.set(.34,0,-s*.35)
+  obj(g,ball,lamp,s*.41,.04,1.72,.16,.16,.43)
+ }
+ batch(g);g.scale.setScalar(.75)
+ bots.push({g,d:0,u:0,v:6,bank:0})
+}
+let lastTrackDist=0
+function plan(){
+ lastTrackDist=0
+ locate()
+ raceEnd=rings[length-1].d+4
+ track=immunity=impact=xpGain=0
+ deadline=raceEnd/(speed()+1.05)
+ bots.forEach((b,i)=>Object.assign(b,{d:4+i*3,u:i?3:-3,v:6,bank:0}))
+ if(objective===2)target=48+Math.floor(level/12)
+ if(objective===3)target=Math.ceil(length*(.45+level*.002))
+ if(objective===1)target=1
+}
+function followPoint(d){
+ let i=clamp(Math.floor((d-rings[0].d)/(rings[1].d-rings[0].d)),0,length-2)
+ const a=rings[i],b=rings[i+1],f=clamp((d-a.d)/(b.d-a.d),0,1)
+ return {u:a.u+(b.u-a.u)*f,v:a.v+(b.v-a.v)*f}
+}
+const place=()=>1+bots.filter(b=>b.d>dist).length
+function opponents(dt,distanceStep){
+ if(objective===1)bots.forEach((b,i)=>{
+  const p=followPoint(b.d+6),lane=i?1.75:-1.75
+  let u=p.u+lane,v=p.v+i*.9
+  const hazard=hazards.find(a=>a.d>b.d&&a.d-b.d<11)
+  if(hazard&&Math.abs(mineX(hazard)-u)<2.4&&Math.abs(hazard.v-v)<2)v+=v>6?-2.2:2.2
+  b.bank=clamp((b.u-u)*.35,-.7,.7)
+  b.u+=clamp(u-b.u,-dt*12,dt*12)
+  b.v+=clamp(v-b.v,-dt*9,dt*9)
+  const line=Math.hypot(p.u+lane-b.u,p.v-b.v)
+  b.d+=dt*(speed()+.5+i*.6+(line<2?1.1:0)+sin(time*.96+i)*.36)
+ })
+ if(objective===2){
+  const b=bots[0],p=followPoint(dist)
+  b.bank=clamp((b.u-p.u)*8,-.68,.68)
+  b.u=p.u;b.v=p.v;b.d=dist+13
+  if(Math.hypot(x-p.u,y-p.v)<2.85)track+=distanceStep
+ }
+}
+const tracking=()=>Math.round(100*track/max(1,raceEnd))
+function statusText(){
+ if(objective===1)return loc(25)+' '+place()+'/3'
+ if(objective===2)return tracking()+'% / '+target+'%'
+ if(objective===3)return '◆ '+hits+' / '+target
+ if(objective===4)return Math.max(0,deadline-time).toFixed(1)+'s · '+hits+'/'+target
+ return ''
+}
+function completed(){
+ return objective===1?place()===1:objective===2?tracking()>=target:hits>=target&&(objective!==4||time<=deadline)
+}
+function rewardXP(win){
+ xpGain=hits*3+collected*4+(win?75:0)
+ xp+=xpGain
+ if(win)trophies|=1|(objective===1?2:objective===2?4:objective===4?8:0)
+ if(medals.slice(7).reduce((a,m)=>a+(m&1)+((m>>1)&1)+(m>>2),0)>=30)trophies|=16
+}
+
+// Gradient environment texture supplies sky and horizon highlights to painted metal.
+const enamel=document.createElement('canvas');enamel.width=256;enamel.height=128
+const ctx4=enamel.getContext('2d'),gradient=ctx4.createLinearGradient(0,0,0,128)
+;['#93d6ff','#e6f9ff','#ffffff','#376d8f','#205571'].forEach((c,i)=>gradient.addColorStop([0,.4,.48,.54,1][i],c))
+ctx4.fillStyle=gradient;ctx4.fillRect(0,0,256,128)
+const envPaint=new T.CanvasTexture(enamel);envPaint.mapping=T.EquirectangularReflectionMapping;envPaint.colorSpace=T.SRGBColorSpace
+red.envMap=envPaint;red.metalness=.34;red.roughness=.22;red.envMapIntensity=.91
+mat(ink).metalness=.28;mat(ink).envMap=envPaint
+for(let rare=0;rare<2;rare++){
+ const g=group(plane),metal=new T.MeshStandardMaterial({color:rare?0xffb832:0xa2ecfa,metalness:.65,roughness:.19,envMap:envPaint})
+ const neon=new T.MeshBasicMaterial({color:rare?0xff8036:0x50faff})
+ obj(g,ball,metal,0,.04,-.17,.68,.38,2.92)
+ obj(g,ball,red,0,.23,-.2,.54,.38,2.62)
+ obj(g,ball,ink,0,.49,-.43,.37,.37,1.26)
+ obj(g,ball,0x44bbfe,.1,.798,-.48,.18,.048,.72)
+ for(const side of [-1,1]){
+  let outline=rare?[[.2,-2.15],[1.27,-.4],[3.33,-1.62],[2.65,.32],[3.35,1.96],[1.08,1.13],[.28,2.37]]:[[.19,-2.01],[1.21,-.52],[3.38,.49],[2.96,1.68],[2.36,.8],[.72,1.7]]
+  for(let [scale,c,h] of [[1,metal,-.08],[.96,ink,.01],[.82,red,.11]])swept(g,outline.map(([u,v])=>[side*u*scale,v*scale]),c,h,.048)
+  const a=side*(rare?1.6:2.33)
+  obj(g,ball,ink,a,.13,.31,.34,.34,1.66)
+  obj(g,ball,metal,a,.28,.13,.31,.26,1.4)
+  obj(g,ball,neon,a,.13,1.77,.235,.24,.52)
+  obj(g,ball,metal,side*.74,.53,1.63,.083,.98,.54).rotation.set(.56,0,-side*.59)
+  obj(g,ball,ink,side*.75,.53,1.66,.097,.81,.47).rotation.set(.56,0,-side*.59)
+  if(!rare)obj(g,new T.TorusGeometry(.72,.085,8,20),neon,a,.15,.53).rotation.x=pi/2
+  else swept(g,[[.2,-2.58],[1.48,-1.6],[.32,-1.69]].map(([u,v])=>[side*u,v]),metal,.16,.09)
+ }
+ batch(g);frames.push(g)
+}
+// Render a moving sun path and rippled sky reflections on the sea.
+const clockSea={value:0}
+ocean.onBeforeCompile=shader=>{
+ shader.uniforms.swell=clockSea
+ shader.vertexShader='varying vec3 wavePos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwavePos=(modelMatrix*vec4(position,1.)).xyz;')
+ shader.fragmentShader='varying vec3 wavePos;uniform float swell;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+ vec2 uvW=wavePos.xz;
+ float ripple=sin(uvW.y*3.+swell*1.5+sin(uvW.x*2.4))+0.55*sin(uvW.y*7.-swell*2.+uvW.x*2.);
+ float farW=1.-smoothstep(-105.,-3.,uvW.y);
+ float glint=exp(-abs(uvW.x+uvW.y*.12+ripple*1.2)*.26);
+ outgoingLight=mix(outgoingLight,vec3(.48,.81,.99),.24*farW);
+ outgoingLight+=vec3(1.,.84,.5)*glint*(.14+.96*smoothstep(.93,1.45,ripple));
+ outgoingLight+=vec3(.14,.27,.29)*smoothstep(1.43,1.55,ripple);
+ #include <opaque_fragment>`)
+}
+const vistas=[group(),group(),group(),group()]
+const litPane=new T.MeshBasicMaterial({color:0xffdd82}),icePane=new T.MeshBasicMaterial({color:0xa3f7ff})
+for(let i=0;i<20;i++)for(let side of [-1,1]){
+ let z=-i*7.5,u=side*(12.5+2*cos(i*3+side)),h=8+(17*i+side*3+4)%20
+ const city=vistas[0]
+ obj(city,box,i%2?0x265277:0x273958,u,h/2,z,4.6,h,5.7)
+ obj(city,box,ink,u,h,z,3.7,1.3,4)
+ for(let j=2;j<h;j+=2.3){
+  obj(city,box,(j+i)%3<1?litPane:icePane,u-side*2.32,j,z,.06,.41,4.7)
+  obj(city,box,0x598da1,u,j,z+2.86,3.9,.48,.04)
+ }
+ let peak=12+i%5*4
+ obj(vistas[1],cone,0x556483,side*18,peak*.36,z,8,peak,9)
+ obj(vistas[1],rock,0xcfeaff,side*18,peak*.83,z,5,5,6)
+ obj(vistas[2],box,0x233753,side*10,6,z,1,15,7.55)
+ obj(vistas[2],box,i%3?icePane:litPane,side*9.4,6,z,.16,12,.25)
+ obj(vistas[2],box,ink,side*5,14,z,10.4,1.7,7.55)
+ obj(vistas[2],box,icePane,side*5,13,z,10,.12,.22)
+ obj(vistas[3],rock,i%2?0x544769:0x423951,side*15,6,z,6,14,7)
+ obj(vistas[3],rock,0x463449,side*5,18,z,9,5,8)
+ obj(vistas[3],cone,i%3?icePane:litPane,side*9,1,z,.55,4+i%4,.6).rotation.z=side*.28
+}
+vistas.forEach(batch)
+const rainGeo=new T.BufferGeometry(),drops=new Float32Array(300*6)
+for(let i=0;i<drops.length;i+=6){
+ const u=rnd()*36-18,v=rnd()*20,z=8-rnd()*49
+ drops.set([u,v,z,u+.05,v-.63,z+.14],i)
+}
+rainGeo.setAttribute('position',new T.BufferAttribute(drops,3))
+const rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xcef3ff,transparent:true,opacity:.46,depthWrite:false}))
+rain.frustumCulled=false;scene.add(rain)
+const crates=[],pads=[]
+for(let i=0;i<6;i++){
+ const pack=group(),pad=group()
+ obj(pack,box,0xff7b11,0,0,0,1.9,1.9,1.9)
+ for(let s of [-1,1]){
+  obj(pack,box,ivory,s*.52,0,0,.18,2,2)
+  obj(pack,box,ink,0,s*.73,0,1.97,.11,1.96)
+  for(let j=0;j<2;j++)obj(pad,box,icePane,s*.87,.35-j*.78,0,2.02,.25,.28).rotation.z=-s*.46
+ }
+ batch(pack);batch(pad);crates.push(pack);pads.push(pad)
+}
+function scenery(){
+ clockSea.value=time
+ const home=mode==='menu',district=home?4:terrain
+ vistas.forEach((g,i)=>{g.visible=district===i;g.position.z=dist%150})
+ chunks.forEach(g=>g.visible=district===4)
+ landmarks.forEach(g=>{if(district!==4)g.visible=false})
+ rain.visible=!home&&weather>=2&&district!==2&&district!==3
+ if(rain.visible){
+  for(let i=0;i<drops.length;i+=6){
+   let y0=(drops[i]/36+12+i*.733-time*15%20+20)%20
+   drops[i+1]=y0;drops[i+4]=y0-.63
+  }
+  rainGeo.attributes.position.needsUpdate=true
+ }
+ const storm=weather===3&&!home
+ sun.intensity=home?2.25:storm?1.15+.72*Math.pow(max(0,sin(time*1.28)),12):weather===2?1.56:2.3
+ if(!home)scene.fog.density=weather===1?.026:storm?.021:weather===2?.017:.012
+ for(let [i,b] of bots.entries()){
+  b.g.visible=!home&&(objective===1||objective===2&&!i)&&b.d>dist-5
+  b.g.position.set(b.u,b.v,dist-b.d);b.g.rotation.z=b.bank
+ }
+ let k=0
+ for(const r of rings){
+  let z=dist-r.d
+  if(home||z>1||z< -94||k>=6||![1,3].includes(objective))continue
+  let g=objective===1?pads[k]:crates[k]
+  g.position.set(r.u,r.v,z);g.rotation.y=objective===1?0:time*.8;g.visible=true;k++
+ }
+ for(let i=0;i<6;i++){
+  if(i>=k||objective!==1)pads[i].visible=false
+  if(i>=k||objective!==3)crates[i].visible=false
+ }
+}
+
+// Replay is a bounded in-memory sample stream, never a second simulation.
+let film=[],playing=false,elapsed=0,cursor=0,finalPose,filmStep=.05
+function pose(){
+ return {time,dist,x,y,tx,ty,roll,boost,flash,impact,burst,bx,by,shield,sector,rings,hazards,pickups,sky:$('sky').style.background,sea:ocean.color.getHex(),taken:pickups.map(p=>p.got),robots:bots.map(b=>[b.u,b.v,b.d,b.bank])}
+}
+function restorePose(f){
+ ;({time,dist,x,y,tx,ty,roll,boost,flash,impact,burst,bx,by,shield,sector,rings,hazards,pickups}=f)
+ if(endless){$('sky').style.background=f.sky;ocean.color.setHex(f.sea)}
+ f.taken.forEach((got,i)=>pickups[i].got=got)
+ f.robots.forEach((p,i)=>{let b=bots[i];[b.u,b.v,b.d,b.bank]=p})
+}
+function record(){
+ if(film.length&&time-film[film.length-1].time<filmStep)return
+ if(film.length>=4800){film=film.filter((_,i)=>i%2===0);filmStep*=2}
+ film.push(pose())
+}
+$('watch').onclick=()=>{
+ if(film.length<2||playing)return
+ $('fxLayer').textContent='';finalPose=pose();playing=true;cursor=0;elapsed=0;last=performance.now()
+ $('panel').hidden=$('shade').hidden=true;$('cinema').hidden=false
+ $('exitFilm').textContent=loc(22)
+}
+function stopFilm(){
+ if(!playing)return
+ playing=false;restorePose(finalPose);render()
+ $('cinema').hidden=true;$('panel').hidden=$('shade').hidden=false
+}
+$('exitFilm').onclick=stopFilm
+function projectFilm(dt){
+ elapsed+=min(.12,dt)
+ while(cursor+1<film.length&&film[cursor+1].time<=elapsed)cursor++
+ if(cursor>=film.length-1){stopFilm();return}
+ let a=film[cursor],b=film[cursor+1],f=clamp((elapsed-a.time)/(b.time-a.time),0,1)
+ restorePose(a)
+ time=elapsed;x+=f*(b.x-x);y+=f*(b.y-y);dist+=f*(b.dist-dist);roll+=f*(b.roll-roll)
+ $('filmProgress').value=elapsed/film[film.length-1].time;render()
+}
+function finishFlight(state){
+ $('watch').hidden=state==='pause'||film.length<2
+ $('watch').textContent='▶  '+loc(21)
+ $('xpText').textContent=state==='pause'?'':' +'+xpGain+' XP · '+rankLabel()
+ $('panel').classList.toggle('celebrate',state==='win')
+ if(state==='win'&&resolution!==1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ for(let i=0;i<38;i++){
+  let c=document.createElement('i');c.style.cssText='left:'+i*47%100+'%;background:'+['#ffc43c','#73fce6','#ff8873','#fef4cd'][i%4]+';animation-delay:'+i*.024+'s'
+  c.onanimationend=()=>c.remove();$('fxLayer').appendChild(c)
+ }
+ }
+ if(!objective)return
+ $('chapter').textContent=loc(objective)+' • '+txt[1]+' '+(level+1)
+ let a=objective===2?tracking()+'%':objective===1?place()+'/3':hits+'/'+length
+ let b=objective===4?deadline.toFixed(1)+'s':objective===2?target+'%':target
+ $('stats').innerHTML=[a,fmt(points),b].map((n,i)=>'<div><bdi dir=ltr>'+n+'</bdi><small>'+[objective===1?loc(25):objective===2?loc(26):loc(36),w[12],w[13]][i]+'</small></div>').join('')
+ if(state==='win')$('awards').firstElementChild.lastChild.textContent=loc(37)
+}
+
 displayResolution();menu();requestAnimationFrame(frame)

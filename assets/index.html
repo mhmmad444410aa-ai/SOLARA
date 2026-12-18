@@ -178,9 +178,50 @@ footer .row{width:min(95%,355px)}
  #panel #kitTitle{font-size:11px;margin:3px}#panel #kit button{padding:5px 1px;font-size:11px}
  #panel #actions button{padding:5px;font-size:14px}#panel #awards div{font-size:11px}
 }
+header{top:2%;gap:5px}header>button,header .chip{padding:10px 9px;min-height:42px;border-radius:14px;font-size:14px}
+#pilot{color:#a6fcff;background:#102d49ef}
+#paint{font-weight:800;background:linear-gradient(135deg,#194768,#05273e)}
+#brand{top:12%}#brand h1{letter-spacing:-.065em;font-size:min(17vw,9vh);font-weight:1000;text-shadow:0 2px #fabb49,0 5px #103052}
+#brand b{display:inline-block;font-size:10px;margin-top:7px;letter-spacing:4px}
+footer{padding:10px 10px 12px;background:linear-gradient(145deg,#103e5ad9,#041b34f2);border:1px solid #8deaff73;border-radius:27px;box-shadow:inset 0 2px #ffffff20,0 7px 20px #05142366;bottom:2%}
+footer #mode,footer #daily,footer #infinite{border-radius:13px;box-shadow:none;font-size:13px}
+footer #best{background:none;font-size:13px;padding:4px;margin:4px auto}
+#missionHome{color:#cbecff;font-size:11px}
+footer .row{width:100%;margin:4px auto 8px!important}
+#prev,#next,#route{min-height:38px;box-shadow:none;border-radius:12px;background:#ffffff10}
+#route{font-size:14px}
+#start{width:96%;font-size:19px;min-height:44px;padding:6px}
+#shop,#profile,#options{background:radial-gradient(ellipse at 10% 0,#265980,transparent 64%),linear-gradient(145deg,#112c49,#051830);border-color:#82dbff88}
+#profile{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:20px;border:1px solid #8dd5ff;border-radius:26px;width:min(92%,400px);max-height:94vh;overflow:auto;color:#ddf7ff}
+#profile,#profile *,#shop,#shop *{touch-action:pan-y}
+#rankTitle{font-size:21px;color:#ffdd73}
+progress{width:100%;accent-color:#49ffdc;height:12px}
+#gift{width:100%;margin:14px 0;color:#ffdd81}
+#badges div{padding:9px;border-bottom:1px solid #ffffff15;text-align:start;color:#91b0c2}
+#badges .unlocked{color:#ffdf61}
+#shop .tab{font-size:13px;padding:5px}
+#parts button{width:100%;margin-top:7px;display:flex;align-items:center;justify-content:space-between;text-align:start;font-size:14px;border-radius:13px;padding:9px;background:#031d35}
+#parts b{color:#ffdf76}
+#parts small{font-size:11px;color:#a4cbe9;display:block;margin-top:3px}
+#shop #product{font-size:21px}
+#shop #pos{letter-spacing:1px;color:#ffda6d}
+#cinema{position:absolute;bottom:3%;left:5%;width:90%}
+#watch{font-size:13px;min-height:33px;padding:6px 12px;color:#b6fffb;border-radius:14px;box-shadow:none}
+#review{display:flex;align-items:center;justify-content:space-around;margin-top:9px;color:#ffd761;font-size:13px}
+#review:has(#watch[hidden]){display:none}
+#fxLayer{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+#fxLayer i{position:absolute;top:-15px;width:7px;height:13px;animation:fall 2s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(740deg)}}
+#fxLayer.hit{box-shadow:inset 0 0 40px 10px #ff452d99}
+#fxLayer.fast{box-shadow:inset 0 0 30px #6dffef51}
+#purpose{position:absolute;top:2%;left:50%;transform:translateX(-50%);font-size:12px;color:#a9f5ff;white-space:nowrap;pointer-events:none}
+#shopTitle{font-size:18px}
+@media(max-height:720px){footer{padding:6px 8px 10px}#brand{top:12%}footer #best{margin:2px auto}#route{font-size:13px}#panel #awards svg{height:49px}#panel #ground{padding:5px 0}}
+@media(max-width:380px){header>button,header .chip{font-size:11px;padding:10px 6px}#gear{font-size:17px;padding:6px 9px}footer #mode,footer #daily,footer #infinite{font-size:11px;padding:5px}#shop .tab{font-size:11px}}
+@media(max-height:540px) and (orientation:landscape){#brand{top:26%}footer{width:45%;left:76%;bottom:3%}footer #mode,footer #daily,footer #infinite{font-size:11px;padding:4px}#review{grid-column:2;margin-top:0}#panel.split #review{grid-row:6}#parts button{padding:6px}#shop .tab{font-size:11px}}
 </style>
 <div id=sky><div id=stars hidden></div></div>
-<header><div id=wallet class=chip></div><button id=paint></button><button id=gear>⚙</button></header>
+<header><div id=wallet class=chip></div><button id=pilot></button><button id=paint></button><button id=gear>⚙</button></header>
 <div id=options hidden>
 <div class=spread><h2 id=optTitle></h2><button id=done>✕</button></div>
 <label><span></span><select id=lang><option>العربية</option><option>English</option><option>Português</option><option>Русский</option><option>Türkçe</option></select></label>
@@ -193,9 +234,9 @@ footer .row{width:min(95%,355px)}
 </div>
 <div id=rotateHelp hidden></div><div id=shop hidden>
 <div class=spread><b id=shopTitle></b><b id=cash></b><button id=exit>✕</button></div>
-<div class=row><button class=tab id=bodyTab></button><button class=tab id=colorTab></button></div>
+<div class=row><button class=tab id=bodyTab></button><button class=tab id=colorTab></button><button class=tab id=upgrade></button></div><div id=parts hidden></div><div id=catalog>
 <div class=spread dir=ltr><button id=left>‹</button><div><span id=swatch></span><span id=product></span><div id=pos></div></div><button id=right>›</button></div>
-<div id=hint></div><button id=buy class=main></button>
+<div id=hint></div><button id=buy class=main></button></div>
 </div>
 <div id=purse hidden></div><div id=warning hidden></div>
 <div id=brand><h1>SOLARA</h1><b>ISLAND FLIGHT</b></div>
@@ -205,6 +246,8 @@ footer .row{width:min(95%,355px)}
 <button id=brake hidden></button><div id=shade hidden></div>
 <div id=dial hidden dir=ltr><span id=velocity></span><small id=segment></small></div>
 <div id=runIntro hidden><div class=spread><b id=runName></b><button id=dismiss>✕</button></div><div id=record></div><p id=rule></p><div class=rings><b>♥</b><b>×2</b></div><p id=special></p><button class=main id=launch></button></div>
+<div id=profile hidden><div class=spread><b id=rankTitle></b><button id=backPilot>✕</button></div><progress id=rankMeter max=1></progress><button id=gift></button><h3 id=badgesTitle></h3><div id=badges></div></div>
+<div id=fxLayer></div><div id=cinema hidden><button id=exitFilm></button><progress max=1 id=filmProgress></progress></div>
 <div id=panel hidden>
 <div id=crest><i></i><span id=chapter></span><i></i></div>
 <h2 id=heading></h2>
@@ -212,7 +255,7 @@ footer .row{width:min(95%,355px)}
 <div id=stats></div>
 <div id=pay><div><b id=income></b><small id=breakdown></small></div><strong id=amount></strong></div>
 <div id=ground hidden><div id=task></div><div id=kitTitle></div><div id=kit><button></button><button></button><button></button></div></div>
-<div id=actions><button id=home></button><button id=replay>↻</button><button class=main id=again></button></div><button id=bank hidden></button>
+<div id=actions><button id=home></button><button id=replay>↻</button><button class=main id=again></button></div><button id=bank hidden></button><div id=review><span id=xpText></span><button id=watch hidden></button></div>
 </div>
 <div id=atlas hidden>
 <div class=spread><b id=atlasTitle></b><button id=closeAtlas>✕</button></div>

@@ -16,7 +16,7 @@ with sync_playwright() as p:
   if(speed()<=lastSpeed)throw Error('speed')
   lastSpeed=speed();patterns.add(JSON.stringify(rings))
   for(let j=0;j<4000&&mode==='fly';j++){
-   let r=rings.find(r=>r.d>dist)
+   let r=objective===2?followPoint(dist+1):rings.find(r=>r.d>dist)
    if(r){tx=r.u;ty=r.v}
    update(1/30)
   }

@@ -1,12 +1,12 @@
 # SOLARA
 
-**Island Flight · v3.2** — Fly across 120 campaign levels and ten regions. Choose from seven aircraft and ten paint schemes.
+**Island Flight · v4.0** — Fly across 120 campaign levels and ten regions. Choose from nine aircraft and ten paint schemes.
 
-[Play in your browser](https://solara-island-flight-7852.mhmmad444410aa.chatgpt.site/) · [Download Android APK](https://raw.githubusercontent.com/mhmmad444410aa-ai/SOLARA/main/downloads/Solara-3.2.apk) · [Release files](https://github.com/mhmmad444410aa-ai/SOLARA/releases/tag/v3.2.0)
+[Play in your browser](https://solara-island-flight-7852.mhmmad444410aa.chatgpt.site/) · [Download Android APK](https://raw.githubusercontent.com/mhmmad444410aa-ai/SOLARA/main/downloads/Solara-4.0.apk) · [Release files](https://github.com/mhmmad444410aa-ai/SOLARA/releases/tag/v4.0.0)
 
 Android 8+ with a current WebView and WebGL. The APK uses a test certificate. Progress is stored locally and is separate between the website and the app.
 
-<img src="store/boost32.png" width="240" alt="Island flight"> <img src="store/reward32.png" width="240" alt="Flight rewards">
+<img src="store/play4-1.png" width="240" alt="City race"> <img src="store/finish4.png" width="240" alt="Flight rewards">
 
 ## Controls
 
@@ -40,3 +40,19 @@ Choose Endless on the home screen. Survive 12 gates per sector. A missed gate co
 ## 3.2
 After a win, defeat or banked Endless run, select one free perk before the next takeoff. Tap the selected perk to cancel it. A selection survives a reload until takeoff. Shield absorbs one mine, magnet attracts nearby pickups for 12 seconds, extra brake increases starting charges from two to three. Perks do not stack.
 Missions rotate after completion. Earn 180 for 18 rings, 240 for 8 flying coins or 300 for 6 center hits. Progress is credited on settlement, at most one mission per run. A repaired heart no longer restores the no-damage star. Run rewards_test.py and regression.py for the new scenarios.
+
+## 4.0 campaign
+
+| Level ending | Goal |
+| --- | --- |
+| 1, 5, 9 | Fly through the displayed number of rings. |
+| 2, 7 | Finish first against two computer pilots. Hit cyan arrows to boost. |
+| 3, 8 | Keep close to the yellow aircraft. Tracking measures distance spent in range. |
+| 4, 6 | Intercept enough orange cargo crates. |
+| 0 | Reach the ring target and the finish before the storm timer runs out. |
+
+Tap your rank for achievements and 350 coins once per UTC day. Open Hangar → Workshop to improve boost power, steering and post-impact immunity. Each upgrade costs 800, 2,200 and 4,800 coins in succession. Tap twice to confirm. Aurora costs 43,000 and Helios costs 49,000. All aircraft share flight physics.
+
+Use Watch flight on the results screen. The latest flight lives in memory until you leave or start another flight. Playback cannot settle rewards again. Scenery frames the course. Mines and missed Endless gates cause damage. Water uses simulated highlights and ripples.
+
+Run systems_test.py to test daily gifts, the workshop, idle flights, achievements and replay settlement. Tests use Chromium, SwiftShader and Playwright. Wallet fixtures are local to test contexts.
