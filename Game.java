@@ -6,6 +6,7 @@ import java.io.IOException;
 public final class Game extends Activity {
  private WebView web;
  private AdGateway ads;
+ private HuaweiAds huawei;
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
   web=new WebView(this);
@@ -28,17 +29,21 @@ public final class Game extends Activity {
     return new WebResourceResponse("text/plain","UTF-8",null);
    }
   });
-  android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
-  frame.addView(web);
+  android.widget.LinearLayout frame=new android.widget.LinearLayout(this);
+  frame.setOrientation(android.widget.LinearLayout.VERTICAL);
+  frame.addView(web,new android.widget.LinearLayout.LayoutParams(-1,0,1));
+  frame.setBackgroundColor(0xff081627);
   frame.setOnApplyWindowInsetsListener((v,insets)->{
    v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
    return insets;
   });
   setContentView(frame);
-  ads=AdGateway.install(web,null);
+  huawei=new HuaweiAds(this,frame);
+  frame.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->huawei.layout());
+  ads=AdGateway.install(web,huawei);
   web.loadUrl("https://appassets.androidplatform.net/index.html");
  }
- @Override protected void onPause(){web.onPause();super.onPause();}
- @Override protected void onResume(){super.onResume();web.onResume();}
+ @Override protected void onPause(){huawei.pause();web.onPause();super.onPause();}
+ @Override protected void onResume(){super.onResume();web.onResume();huawei.resume();}
  @Override protected void onDestroy(){if(ads!=null)ads.destroy();setContentView(new android.view.View(this));web.destroy();super.onDestroy();}
 }

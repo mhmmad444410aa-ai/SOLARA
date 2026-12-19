@@ -1,23 +1,7 @@
-# SOLARA 5.0 · Huawei integration handoff
+# Android 5.1.0 integration candidate
 
-The APK is offline. No Huawei SDK, unit IDs, Internet permission, initialized bridge, analytics or paid impressions. Browser builds have no provider. The new ads_test.py provider runs only in Playwright.
+The Android build uses the Huawei banner and interstitial modules from Huawei Maven. The banner slot y8th6icysr sits below the game including during play. It needs 320 dp of usable width and 352 dp of usable height. It collapses if loading fails. The interstitial slot j91vkdc0mo is requested for the Next action after every fourth win, only when loaded. No in-flight popups or rewarded placements are configured. These are live identifiers. Do not generate test impressions or click ads to check monetization. Use official test units for functional testing.
 
-## Placement contract
+The game does not prompt for consent or claim that consent was given. Android requests non-personalized ads with location requests disabled. This is not a consent management system. Before distribution, verify the publisher agreement, applicable consent requirements, age settings, data disclosures and placement type. Do not distribute to audiences requiring prior consent without implementing appropriate controls. The Web edition has no Huawei bridge or SDK.
 
-| Slot | Trigger | Successful outcome |
-| --- | --- | --- |
-| DOUBLE | Optional after a win | Credit the displayed total once more, without repeating XP or unlocks |
-| REVIVE | Optional at zero health before settlement | One heart, shield and paused resume once per run |
-| COINS | Optional in the catalog | Add 500 coins |
-| TRIAL | Optional on a locked premium aircraft | Start a single flight with that model without changing ownership |
-| BREAK | Next after every fourth win | Continue regardless of outcome. Skip if a reward was requested on that win or a revive was used |
-
-Missing inventory skips offers. Revive never changes the outcome of a missed objective at the finish. A timeout after 90 seconds discards late events. The JS layer ignores mismatched or repeated replies. Local balances are not fraud-proof.
-
-## Future Android release
-
-1. Confirm current Huawei publisher eligibility, target devices, package games.solara.light, signing and store rules. Obtain official app and placement IDs through the publisher account. Keep credentials and signing keys out of Git. Choose the production key before first store distribution.
-2. Replace the lightweight Android packaging script with an Android Gradle build for the SDK dependencies, resources and merged manifest. Use the current official Huawei documentation for supported SDK versions, permissions and configuration. Preserve the WebView origin and file allowlist.
-3. Implement AdGateway.Provider using native rewarded and interstitial formats. Use a thread-safe cached ready state. Require consent and applicable age/privacy checks, frequency limits, foreground status and loaded inventory. Never load ad pages into the game WebView. Release listeners and SDK resources on destruction.
-4. Map Slot.unit values in the new Android build. In Game.java replace the null provider and enable AdGateway.ENABLED only in configured builds. Keep an offline variant. Refuse placeholder IDs. For rewarded slots remember the SDK reward event for the active request, then call finish(true) once after verified completion and dismissal. Never infer a reward from dismissal alone. Finish false for skipped ads, errors, interstitials and SDK timeouts. Handle callbacks that arrive out of order. Ensure a stuck provider releases its busy state before the game timeout.
-5. Review privacy notices and store data disclosures before any SDK initialization. Test with official test inventory on real devices, including cancellation, backgrounding, offline transitions and repeated callbacks. Never test by clicking live ads. Build, sign and distribute a new version with a higher version code.
+Use bash build.sh test or bash build.sh unsigned with JDK 21, Android SDK 35, Python 3, curl, zip and sha256sum. The build pulls pinned AARs, combines resources and builds an Android manifest with Internet and network state only. SDK package installation, broad app discovery and exported ad entry points are excluded. Confirm rendering, clicks, lifecycle and no-fill behavior on supported physical devices. Verify slot ownership and package association in the publisher console. A signed production update must use the production certificate and a revised release workflow. This branch does not trigger the existing 5.0.1 release workflow.

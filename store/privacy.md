@@ -1,3 +1,8 @@
+# Android 5.1.0 · Advertising
+The Android 5.1.0 build contacts Huawei advertising services automatically for non-personalized banner and interstitial ads. Network addresses, device information, identifiers and ad interaction data may be processed by the SDK for delivery, measurement and fraud prevention. Game saves remain local. The earlier offline policy below applies to earlier builds only.
+
+يتصل إصدار أندرويد 5.1.0 تلقائيًا بخدمات هواوي لجلب إعلانات غير مخصّصة. قد تعالج الحزمة عنوان الشبكة وبيانات الجهاز والمعرّفات وتفاعلات الإعلان لأغراض العرض والقياس ومنع الاحتيال. يبقى تقدّم اللعبة على الجهاز. يخص النص السابق أدناه الإصدارات الأقدم فقط.
+
 # Solara 5.0 privacy
 The game stores language, graphics, sound and control preferences, active course, campaign progress, records, medals, coin balance, owned items and equipped aircraft and paint locally. No accounts, ads, analytics, real-money purchases or data transmission. Coins have no cash value. Clearing application storage, clearing browser data or uninstalling removes progress. The standalone HTML and Android application have independent storage.
 

@@ -7,9 +7,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 // Install only in the local, allowlisted game WebView. No SDK in offline builds.
 final class AdGateway {
- static final boolean ENABLED=false;
+ static final boolean ENABLED=true;
  enum Slot {
-  DOUBLE(""), REVIVE(""), COINS(""), TRIAL(""), BREAK("");
+  DOUBLE(""), REVIVE(""), COINS(""), TRIAL(""), BREAK("j91vkdc0mo");
   final String unit;
   Slot(String unit){this.unit=unit;}
  }

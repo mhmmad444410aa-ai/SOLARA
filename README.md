@@ -1,5 +1,7 @@
 # SOLARA
 
+**5.1.0 Android test branch** · [Integration and privacy checks](HUAWEI_ADS.md). This build uses live non-personalized Huawei ads. The older release below is the offline production build.
+
 **Island Flight** — Fly across 144 campaign levels and twelve regions. Choose from nine aircraft and ten paint schemes.
 
 [Play the browser edition](https://solara-island-flight-7852.mhmmad444410aa.chatgpt.site/) · [Download Android APK · v5.0.1](https://github.com/mhmmad444410aa-ai/SOLARA/releases/download/v5.0.1/SOLARA-5.0.1-Release.apk) · [Release notes and verification files](https://github.com/mhmmad444410aa-ai/SOLARA/releases/tag/v5.0.1)

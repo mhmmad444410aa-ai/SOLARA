@@ -40,3 +40,6 @@ Tested free perk selection/reload/consumption, multitouch brake steering, repair
 3. Replaced the flat shield with a Fresnel shell, redrew hearts, added smoother pitch and reviewed mobile Chromium captures. Store screenshots use test saves.
 4. Extended the campaign to 144. Scripted steering completed all courses. Fully upgraded idle flights scored zero wins.
 5. Built versionCode 8 with the prior test certificate, verified APK assets and tested the standalone offline touch controls. No physical device, production key or live Huawei tests.
+
+## 5.1.0 Android integration candidate
+Built an Android test APK with Huawei banner and interstitial modules. Verified the packaged classes and placement strings, v2 and v3 signatures, asset integrity, and restricted manifest permissions. No production signing, physical Android ad display or publisher verification performed.
